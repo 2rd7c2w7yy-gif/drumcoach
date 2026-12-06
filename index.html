@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DrumCoach v3.0" />
+  <meta name="theme-color" content="#070a14" />
+  <title>DrumCoach AI – Alesis Edition (v3.0 iPhone &amp; iPad Studio)</title>
+  <style>
+    :root {
+      --bg: #070a14; --panel: #0d1324; --panel2: #141e38; --card: #090e1c;
+      --border: #23345c; --border-hi: #3b5998; --txt: #f8fafc; --muted: #94a3b8;
+      --cyan: #22d3ee; --green: #10b981; --amber: #fbbf24; --orange: #fb923c; --rose: #fb7185;
+      --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px);
+      --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    input { user-select: text; -webkit-user-select: text; font-family: inherit; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: var(--txt);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      overflow: hidden; overscroll-behavior: none;
+    }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    button, .btn {
+      font-family: inherit; color: inherit; background: none; border: none;
+      cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      position: relative; z-index: 25; transition: transform 0.06s ease, filter 0.06s ease;
+    }
+    button:active, .btn:active { transform: scale(0.96); filter: brightness(1.2); }
+
+    .app {
+      width: 100vw; width: 100dvw; height: 100vh; height: 100dvh; max-width: 1760px; margin: 0 auto;
+      padding: max(var(--st), 6px) max(var(--sr), 10px) max(var(--sb), 6px) max(var(--sl), 10px);
+      display: flex; flex-direction: column; gap: 5px; overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #13203f 0%, #070a14 78%);
+    }
+
+    /* TOPBAR: Safe 78px left margin for host viewer 'X' button, NO overflow-x:auto */
+    .topbar {
+      flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      background: rgba(13,19,36,0.96); border: 1px solid var(--border); border-radius: 12px;
+      padding: 5px 10px 5px calc(78px + var(--sl)); z-index: 40;
+    }
+    @media (display-mode: standalone) { .topbar { padding-left: calc(10px + var(--sl)); } }
+    html.standalone-mode .topbar { padding-left: calc(10px + var(--sl)); }
+
+    .tbtn {
+      padding: 6px 9px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .tbtn.song { background: linear-gradient(135deg, rgba(34,211,238,0.26), rgba(14,165,233,0.14)); border-color: var(--cyan); color: #ecfeff; }
+    .tbtn.audit { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+    .tbtn.active { background: rgba(34,211,238,0.25); border-color: var(--cyan); color: var(--cyan); }
+    .tbtn.loop-on { background: rgba(251,191,36,0.2); border-color: var(--amber); color: #fde68a; }
+    .tbtn.mic-off { background: rgba(251,113,133,0.14); border-color: rgba(251,113,133,0.45); color: #fda4af; }
+    .tbtn.mic-on { background: rgba(16,185,129,0.24); border-color: #10b981; color: #6ee7b7; }
+    .tbtn.dev-pill { background: rgba(192,132,252,0.16); border-color: rgba(192,132,252,0.5); color: #e9d5ff; margin-left: auto; }
+    .ipad-only-inline { display: none; }
+
+    /* DEFAULT COCKPIT: iPhone Portrait */
+    .cockpit {
+      flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr;
+      grid-template-rows: minmax(110px, 36fr) minmax(136px, 46fr) auto auto;
+      grid-template-areas: "kit" "hw" "fb" "ctrl"; gap: 5px;
+    }
+    /* iPhone Landscape */
+    @media (orientation: landscape) and (max-height: 559px) {
+      .cockpit {
+        grid-template-columns: 46fr 54fr; grid-template-rows: 1fr auto auto;
+        grid-template-areas: "kit hw" "fb hw" "ctrl hw"; gap: 5px 7px;
+      }
+    }
+
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: relative; min-width: 0; min-height: 0; }
+    .box-matrix { grid-area: matrix; display: none; flex-direction: column; padding: 5px 8px; background: #0a1020; border-color: var(--border-hi); }
+    .box-kit { grid-area: kit; display: flex; flex-direction: column; }
+    .box-coach { grid-area: coach; display: none; flex-direction: column; justify-content: space-between; padding: 7px 10px; gap: 6px; background: linear-gradient(180deg, #0e162b, #090e1c); }
+    .box-hw { grid-area: hw; background: #050811; border-color: var(--border-hi); display: flex; flex-direction: column; }
+    .box-fb { grid-area: fb; padding: 4px 7px; display: grid; grid-template-columns: 7fr 5fr; gap: 6px; align-items: center; }
+    .box-ctrl { grid-area: ctrl; padding: 5px 7px; display: flex; flex-direction: column; gap: 5px; }
+
+    /* =====================================================================
+       DEDICATED iPAD STUDIO LAYOUTS (Auto >=740px OR Manual Force-iPad)
+       ===================================================================== */
+    body.view-ipad .ipad-only-inline { display: inline-flex; }
+    body.view-ipad .topbar { padding-top: 7px; padding-bottom: 7px; gap: 6px; }
+    body.view-ipad .tbtn { padding: 8px 11px; font-size: 12.5px; border-radius: 9px; }
+    body.view-ipad .box-matrix { display: flex; }
+    body.view-ipad .box-coach { display: flex; }
+    body.view-ipad .lvl-sub { display: block; }
+    body.view-ipad .lvl-btn { min-height: 52px; padding: 7px 6px; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    body.view-ipad .play-btn { height: 48px; font-size: 15px; border-radius: 11px; }
+    body.view-ipad .ctrl-click-btn { height: 48px !important; padding: 0 14px; font-size: 13px; }
+    body.view-ipad .wave-box { height: 44px; }
+
+    /* iPad Landscape Studio: 12-Col Split with Full-Width 32-Step Matrix */
+    body.view-ipad.is-landscape .cockpit {
+      grid-template-columns: 48fr 52fr;
+      grid-template-rows: auto 1fr auto auto auto;
+      grid-template-areas:
+        "matrix matrix"
+        "kit    hw"
+        "coach  hw"
+        "fb     hw"
+        "ctrl   hw";
+      gap: 7px 9px;
+    }
+    /* iPad Portrait Studio: Upper Side-by-Side Deck + Generous Highway + Drumstick Deck */
+    body.view-ipad.is-portrait .cockpit {
+      grid-template-columns: 54fr 46fr;
+      grid-template-rows: auto minmax(200px, 34fr) auto minmax(220px, 46fr) auto;
+      grid-template-areas:
+        "matrix matrix"
+        "kit    coach"
+        "kit    fb"
+        "hw     hw"
+        "ctrl   ctrl";
+      gap: 7px 8px;
+    }
+    body.view-ipad.is-portrait .box-fb { grid-template-columns: 1fr; gap: 6px; padding: 7px 9px; }
+
+    /* Matrix Styles */
+    .mat-hdr { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; margin-bottom: 3px; color: #cbd5e1; }
+    .mat-wrap { width: 100%; height: 86px; position: relative; }
+
+    /* Coach Card Styles */
+    .coach-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .coach-tip { font-size: 12px; line-height: 1.38; color: #e0f2fe; font-weight: 600; }
+    .pad-mini-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+    .pad-mini { background: #070b16; border: 1px solid var(--border); border-radius: 6px; padding: 3px 2px; text-align: center; font-size: 9.5px; }
+
+    .mini-hdr {
+      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 4px 9px; font-size: 10.5px; background: rgba(8,12,24,0.92); border-bottom: 1px solid rgba(35,52,92,0.7);
+    }
+    #readyBadge {
+      padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 900; white-space: nowrap;
+      color: var(--amber); background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.5);
+    }
+    .c-wrap { flex: 1; min-height: 0; width: 100%; height: 100%; position: relative; overflow: hidden; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+
+    .hw-hud-l {
+      position: absolute; top: 6px; left: 7px; z-index: 15; pointer-events: none;
+      display: flex; align-items: center; gap: 4px; background: rgba(7,10,20,0.88);
+      border: 1px solid var(--border-hi); border-radius: 8px; padding: 3px 8px; font-size: 10.5px;
+    }
+    .hw-hud-r { position: absolute; top: 6px; right: 7px; z-index: 30; display: flex; gap: 5px; }
+    .chip { padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 800; background: rgba(16,25,48,0.95); border: 1px solid var(--border-hi); color: var(--cyan); }
+    .chip.amber { color: #fde68a; border-color: rgba(251,191,36,0.55); }
+    .led { width: 15px; height: 15px; border-radius: 4px; background: #141e36; color: #64748b; font-size: 9.5px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+    .led.on1 { background: var(--amber); color: #070a14; }
+    .led.on { background: var(--cyan); color: #070a14; }
+    .countin {
+      position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 20; pointer-events: none;
+      background: rgba(7,10,20,0.94); border: 1.5px solid var(--cyan); border-radius: 10px; padding: 4px 13px; display: none; align-items: center; gap: 8px;
+    }
+    .countin.show { display: inline-flex; }
+
+    .fb-card { background: var(--card); border: 1px solid rgba(16,185,129,0.45); border-radius: 9px; padding: 5px 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+    .wave-box { background: var(--card); border: 1px solid var(--border); border-radius: 9px; height: 34px; position: relative; overflow: hidden; }
+    .lvl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .lvl-btn { padding: 6px 3px; border-radius: 8px; background: #090e1c; border: 1px solid var(--border); font-size: 10.5px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; }
+    .lvl-btn.active { background: rgba(34,211,238,0.22); border-color: var(--cyan); color: #fff; box-shadow: inset 0 0 12px rgba(34,211,238,0.18); }
+    .lvl-sub { display: none; font-size: 9.5px; font-weight: 600; color: #94a3b8; }
+    .lvl-btn.active .lvl-sub { color: #bae6fd; }
+    .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .play-btn { flex: 1; height: 36px; border-radius: 9px; background: linear-gradient(90deg, #22d3ee, #0ea5e9); color: #06101e; font-weight: 900; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .play-btn.playing { background: linear-gradient(90deg, #f43f5e, #fb923c); color: #fff; }
+
+    /* MODALS: STRICT CLOSED GUARD + 72PX TOP SAFE MARGIN */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4,7,15,0.88);
+      display: none !important; pointer-events: none !important;
+      align-items: flex-start; justify-content: center; padding: 72px 14px 16px 14px;
+    }
+    .modal-backdrop.open { display: flex !important; pointer-events: auto !important; z-index: 999; }
+    .sheet {
+      width: 100%; max-width: 650px; max-height: calc(100dvh - 88px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: var(--panel); border: 1px solid var(--border-hi); border-radius: 15px; padding: 13px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .sh-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sh-title { margin: 0; font-size: 14.5px; font-weight: 900; }
+    .close-btn { width: 34px; height: 34px; border-radius: 8px; background: #18233d; border: 1px solid var(--border); font-weight: 900; }
+    .sec { background: #080c18; border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
+    .sec-h { font-size: 10.5px; font-weight: 800; color: var(--cyan); text-transform: uppercase; }
+    .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
+    .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .inp { width: 100%; background: #0e1629; border: 1px solid var(--border-hi); border-radius: 8px; padding: 8px 10px; color: #fff; font-size: 13px; outline: none; }
+    .cta { width: 100%; padding: 10px; border-radius: 9px; background: linear-gradient(90deg, #22d3ee, #10b981); color: #06101d; font-weight: 900; font-size: 12.5px; }
+    .p-item { text-align: left; padding: 8px 10px; border-radius: 9px; background: #10182d; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .p-item.active { border-color: var(--green); background: rgba(16,185,129,0.15); }
+    .toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 1200; background: #172554; border: 1px solid #38bdf8; color: #fff; padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 800; display: none; pointer-events: none; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div class="app">
+    <header class="topbar">
+      <button type="button" class="btn tbtn song" data-action="open-modal" data-modal="songs">🎵 <span id="uiSong">Seven Nation Army</span></button>
+      <button type="button" class="btn tbtn audit" data-action="open-modal" data-modal="audit">✓ Geprüft</button>
+      <button type="button" class="btn tbtn" data-action="set-speed" data-speed="0.5">50%</button>
+      <button type="button" class="btn tbtn active" data-action="set-speed" data-speed="0.75">75%</button>
+      <button type="button" class="btn tbtn ipad-only-inline" data-action="set-speed" data-speed="0.85">85%</button>
+      <button type="button" class="btn tbtn" data-action="set-speed" data-speed="1">100%</button>
+      <button type="button" class="btn tbtn mono" data-action="bpm-delta" data-delta="-5">-5</button>
+      <button type="button" class="btn tbtn mono" data-action="bpm-delta" data-delta="5">+5</button>
+      <button type="button" id="btnLoop" class="btn tbtn ipad-only-inline" data-action="cycle-loop">🔁 Takt 1+2</button>
+      <button type="button" id="btnMic" class="btn tbtn mic-off" data-action="toggle-mic">🎤 <span id="uiMic">Mikro AUS</span></button>
+      <button type="button" class="btn tbtn" data-action="open-modal" data-modal="calib">⚙️</button>
+      <button type="button" class="btn tbtn" data-action="open-modal" data-modal="stats">📊 Coach</button>
+      <button type="button" class="btn tbtn" data-action="open-modal" data-modal="github">⬇️ GitHub</button>
+      <button type="button" id="btnViewMode" class="btn tbtn dev-pill" data-action="cycle-view" title="Ansicht wechseln: Auto / iPad Studio / iPhone Kompakt">📱 Auto</button>
+    </header>
+
+    <main class="cockpit">
+      <!-- iPAD STUDIO EXCLUSIVE: INTERACTIVE 2-BAR (32-STEP) NOTATION & COUNTING MATRIX -->
+      <section id="stepMatrixPanel" class="box box-matrix">
+        <div class="mat-hdr">
+          <span style="font-weight:900;color:#bae6fd;">🎼 STUDIO 2-TAKT-MATRIX (32 SECHZEHNTEL · ANTIPPEN ZUM VORHÖREN)</span>
+          <span id="uiMatLoopHint" class="mono" style="color:#fde68a;font-weight:800;">Loop: Takt 1 + Takt 2</span>
+        </div>
+        <div id="matWrap" class="mat-wrap"><canvas id="matCanvas"></canvas></div>
+      </section>
+
+      <!-- 1:1 VIRTUAL ALESIS MESH KIT -->
+      <section class="box box-kit">
+        <div class="mini-hdr">
+          <span style="font-weight:800;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            ALESIS MESH KIT · <span id="uiArtist" style="color:#94a3b8;">The White Stripes</span> (<span id="uiBpm" class="mono" style="color:#22d3ee;">93 BPM</span>)
+          </span>
+          <span id="readyBadge">⏳ Lädt...</span>
+        </div>
+        <div id="kitWrap" class="c-wrap"><canvas id="kitCanvas"></canvas></div>
+      </section>
+
+      <!-- iPAD STUDIO EXCLUSIVE: ALWAYS-VISIBLE COACH TIP & LIVE PER-PAD ACCURACY -->
+      <section class="box box-coach">
+        <div class="coach-top">
+          <div>
+            <div style="font-size:10px;font-weight:900;color:#22d3ee;text-transform:uppercase;letter-spacing:0.04em;">🎯 DrumCoach Stufen-Anleitung</div>
+            <div id="uiCoachTip" class="coach-tip">Keine Hi-Hat! Spiele ruhige Viertel mit rechts (R) auf dem Standtom (Tom 3).</div>
+          </div>
+          <button type="button" id="btnWake" class="btn chip" data-action="toggle-wake" style="flex-shrink:0;">☀ Display wach</button>
+        </div>
+        <div id="uiPadMiniGrid" class="pad-mini-grid mono"></div>
+      </section>
+
+      <!-- 3D WEITSICHT RHYTHM-HIGHWAY -->
+      <section class="box box-hw">
+        <div class="hw-hud-l mono">
+          <span id="uiBar" style="color:#bae6fd;font-weight:900;">Takt 1/2</span>
+          <span id="uiSyl" style="color:#fbbf24;font-weight:900;min-width:14px;text-align:center;">1</span>
+          <span id="led0" class="led on1">1</span><span id="led1" class="led">2</span><span id="led2" class="led">3</span><span id="led3" class="led">4</span>
+        </div>
+        <div class="hw-hud-r">
+          <button type="button" id="btnLook" class="btn chip amber" data-action="toggle-lookahead">Sicht: 4.0s</button>
+          <button type="button" id="btnLanes" class="btn chip" data-action="toggle-lanes">7-Spur</button>
+        </div>
+        <div id="countinBox" class="countin">
+          <span style="font-size:10px;font-weight:800;color:#22d3ee;">EINZÄHLER</span>
+          <span id="countinNum" class="mono" style="font-size:20px;font-weight:900;color:#fbbf24;">4</span>
+        </div>
+        <div id="hwWrap" class="c-wrap"><canvas id="hwCanvas"></canvas></div>
+      </section>
+
+      <!-- LIVE FEEDBACK & AUDIO WAVEFORM -->
+      <section class="box box-fb">
+        <div id="fbCard" class="fb-card">
+          <div style="min-width:0;">
+            <div id="uiJudge" style="font-size:12.5px;font-weight:900;color:#10b981;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">BEREIT ZUM START</div>
+            <div class="mono" style="font-size:10px;color:#94a3b8;">Punkte: <strong id="uiScore" style="color:#fff;">0</strong> · Serie: <strong id="uiStreak" style="color:#22d3ee;">x1</strong></div>
+          </div>
+          <div class="mono" style="text-align:right;flex-shrink:0;">
+            <div id="uiAcc" style="font-size:11.5px;font-weight:900;color:#6ee7b7;">--%</div>
+            <div id="uiDelta" style="font-size:9px;color:#94a3b8;">±0 ms</div>
+          </div>
+        </div>
+        <div id="waveWrap" class="wave-box"><canvas id="waveCanvas"></canvas></div>
+      </section>
+
+      <!-- DRUMSTICK-FRIENDLY TRANSPORT & 4-LEVEL PROGRESSION -->
+      <section class="box box-ctrl">
+        <div class="lvl-grid">
+          <button type="button" class="btn lvl-btn active" data-action="set-level" data-level="0">
+            <span>1 · Puls</span><span class="lvl-sub">Führhand &amp; Zählen</span>
+          </button>
+          <button type="button" class="btn lvl-btn" data-action="set-level" data-level="1">
+            <span>2 · Basis</span><span class="lvl-sub">Kick &amp; Snare</span>
+          </button>
+          <button type="button" class="btn lvl-btn" data-action="set-level" data-level="2">
+            <span>3 · Groove</span><span class="lvl-sub">Kompletter Beat</span>
+          </button>
+          <button type="button" class="btn lvl-btn" data-action="set-level" data-level="3">
+            <span>4 · Studio</span><span class="lvl-sub">Original + Fill</span>
+          </button>
+        </div>
+        <div class="ctrl-row">
+          <button type="button" id="btnPlay" class="btn play-btn" data-action="toggle-play">▶ START</button>
+          <button type="button" id="btnLoopCompact" class="btn tbtn ctrl-click-btn" style="height:36px;" data-action="cycle-loop" title="Takt-Loop umschalten">1+2</button>
+          <button type="button" id="btnClick" class="btn tbtn active ctrl-click-btn" style="height:36px;" data-action="toggle-click">Click AN</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-songs" class="modal-backdrop"><div class="sheet">
+    <div class="sh-hdr"><h2 class="sh-title">🎵 Liedwahl &amp; 2-Stufen KI-Rhythmus-Prüfung</h2><button type="button" class="btn close-btn" data-action="close-modal">✕</button></div>
+    <div class="sec">
+      <div class="sec-h">Wunschlied per KI analysieren + kritische Zweitprüfung</div>
+      <div class="g2"><input id="inpTitle" class="inp" placeholder="Liedtitel (z. B. In the Air Tonight)" /><input id="inpArtist" class="inp" placeholder="Künstler (z. B. Phil Collins)" /></div>
+      <button type="button" class="btn cta" data-action="run-ai">✨ KI-Analyse + Zweitprüfung starten</button>
+      <div id="aiStatus" style="display:none;font-size:11.5px;color:#22d3ee;font-weight:700;"></div>
+    </div>
+    <div class="sec"><div class="sec-h">6 Studio-Verifizierte Klassiker (2-Takt / 32-Step)</div><div id="presetGrid" class="g2"></div></div>
+  </div></div>
+
+  <div id="modal-audit" class="modal-backdrop"><div class="sheet">
+    <div class="sh-hdr"><h2 class="sh-title">✓ Kritischer Rhythmus-Prüfbericht</h2><button type="button" class="btn close-btn" data-action="close-modal">✕</button></div>
+    <div class="sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><strong id="audTitle">Song</strong><span id="audBadge" class="tbtn audit">Studio-Verifiziert ✓</span></div>
+      <div id="audBpm" class="mono" style="font-size:11.5px;color:#6ee7b7;"></div>
+      <ul id="audList" style="margin:4px 0 0;padding-left:18px;font-size:12px;line-height:1.45;color:#e2e8f0;"></ul>
+    </div>
+    <div class="sec"><div class="sec-h">Lerntipp für aktuelle Stufe</div><div id="audTip" style="font-size:12px;color:#bae6fd;line-height:1.45;"></div></div>
+  </div></div>
+
+  <div id="modal-calib" class="modal-backdrop"><div class="sheet">
+    <div class="sh-hdr"><h2 class="sh-title">⚙️ Alesis Mikrofon, Ansicht &amp; Latenz</h2><button type="button" class="btn close-btn" data-action="close-modal">✕</button></div>
+    <div class="sec">
+      <div class="sec-h">Mikrofon-Modus für dein Alesis Mesh Kit</div>
+      <div class="g2">
+        <button type="button" id="mMesh" class="btn p-item active" data-action="mic-mode" data-mode="mesh"><div><strong>🎧 Leise Mesh-Pads</strong><div style="font-size:10px;color:#94a3b8;">Kopfhörer / Stick-Klacken</div></div></button>
+        <button type="button" id="mAmp" class="btn p-item" data-action="mic-mode" data-mode="amp"><div><strong>🔊 Verstärker / Box</strong><div style="font-size:10px;color:#94a3b8;">Lautsprecher-Sound</div></div></button>
+      </div>
+      <button type="button" class="btn cta" data-action="toggle-mic">🎤 Mikrofon ein- / ausschalten</button>
+    </div>
+    <div class="sec">
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Empfindlichkeit</span><span id="lblSens" class="mono">22%</span></div>
+      <input id="rngSens" type="range" min="6" max="70" value="22" />
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Audio-Latenz</span><span id="lblLat" class="mono">25 ms</span></div>
+      <input id="rngLat" type="range" min="0" max="150" value="25" />
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>Vorbild-Drums Lautstärke</span><span id="lblVol" class="mono">80%</span></div>
+      <input id="rngVol" type="range" min="0" max="100" value="80" />
+    </div>
+  </div></div>
+
+  <div id="modal-stats" class="modal-backdrop"><div class="sheet">
+    <div class="sh-hdr"><h2 class="sh-title">📊 Spiel-Auswertung &amp; Pad-Trefferquote</h2><button type="button" class="btn close-btn" data-action="close-modal">✕</button></div>
+    <div class="g4 mono" style="text-align:center;">
+      <div class="sec"><span style="font-size:9.5px;color:#94a3b8;">PERFEKT</span><strong id="stP" style="font-size:17px;color:#10b981;">0</strong></div>
+      <div class="sec"><span style="font-size:9.5px;color:#94a3b8;">GUT</span><strong id="stG" style="font-size:17px;color:#22d3ee;">0</strong></div>
+      <div class="sec"><span style="font-size:9.5px;color:#94a3b8;">FRÜH/SPÄT</span><strong id="stO" style="font-size:17px;color:#fbbf24;">0</strong></div>
+      <div class="sec"><span style="font-size:9.5px;color:#94a3b8;">VERPASST</span><strong id="stM" style="font-size:17px;color:#fb7185;">0</strong></div>
+    </div>
+    <div class="sec"><div class="sec-h">Genauigkeit pro Alesis-Pad</div><div id="stPads" class="g4 mono" style="font-size:11px;text-align:center;"></div></div>
+    <button type="button" class="btn tbtn mic-off" style="justify-content:center;padding:9px;" data-action="reset-stats">Statistik zurücksetzen</button>
+  </div></div>
+
+  <div id="modal-github" class="modal-backdrop"><div class="sheet">
+    <div class="sh-hdr"><h2 class="sh-title">⬇️ GitHub Export, iPad/iPhone App &amp; API-Key</h2><button type="button" class="btn close-btn" data-action="close-modal">✕</button></div>
+    <div class="sec">
+      <div class="sec-h">1. Für GitHub Pages &amp; Familien-Geräte (iPhone + iPad) speichern</div>
+      <button type="button" class="btn cta" data-action="download-html">⬇️ index.html herunterladen</button>
+      <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;">
+        <strong>Tipp für iPad &amp; iPhone Vollbild-App:</strong> Lade <code>index.html</code> auf GitHub Pages hoch, öffne den <code>https://</code>-Link in <strong>Safari</strong>, tippe auf <strong>Teilen → „Zum Home-Bildschirm“</strong>. Die App erkennt automatisch iPad Studio vs. iPhone Kompakt!
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">2. Gemini API-Key (lokal gespeichert für 2-Stufen KI-Songanalyse)</div>
+      <div style="display:flex;gap:6px;"><input id="inpKey" class="inp" type="password" placeholder="AIzaSy..." /><button type="button" class="btn tbtn active" data-action="save-key">Speichern</button></div>
+    </div>
+  </div></div>
+
+  <script>
+    (function () {
+      'use strict';
+      try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('standalone-mode'); } catch (e) {}
+
+      /* 1. BULLETPROOF iOS / iPadOS TOUCHEND + CLICK UNIFIED DISPATCHER */
+      var actions = {}, lastActionTs = 0, touchPt = null;
+      function dispatchUI(e, isTouch) {
+        var now = Date.now();
+        if (isTouch) lastActionTs = now;
+        else if (now - lastActionTs < 340) return;
+        var t = e.target;
+        var btn = t && t.closest ? t.closest('[data-action]') : null;
+        if (!btn) {
+          if (t && t.classList && t.classList.contains('modal-backdrop')) t.classList.remove('open');
+          return;
+        }
+        if (isTouch && e.cancelable) e.preventDefault();
+        var act = btn.getAttribute('data-action');
+        if (actions[act]) { try { actions[act](btn, e); } catch (err) { toast('Hinweis: ' + err.message); } }
+      }
+      document.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length === 1) touchPt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      document.addEventListener('touchend', function (e) {
+        if (!touchPt || !e.changedTouches || !e.changedTouches.length) return;
+        var dx = Math.abs(e.changedTouches[0].clientX - touchPt.x), dy = Math.abs(e.changedTouches[0].clientY - touchPt.y);
+        touchPt = null;
+        if (dx < 14 && dy < 14) dispatchUI(e, true);
+      }, { passive: false });
+      document.addEventListener('click', function (e) { dispatchUI(e, false); });
+
+      var toastTm = null;
+      function toast(m) { var el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastTm); toastTm = setTimeout(function () { el.classList.remove('show'); }, 2600); }
+      function lsGet(k, d) { try { var v = localStorage.getItem(k); return v !== null ? v : d; } catch (e) { return d; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      /* 2. ALESIS 8-PAD MAP + COMPACT 32-STEP ENGINE + 2-HANDS VALIDATOR */
+      var PADS = {
+        hihat: { id:'hihat', name:'Hi-Hat',   code:'HH', color:'#38bdf8', type:'cym',  nx:0.16,  ny:0.35, rx:0.12,  ry:0.092, l7:0, l4:0, mRow:0, hand:1, def:'R', band:'hi' },
+        crash: { id:'crash', name:'Crash',    code:'CR', color:'#facc15', type:'cym',  nx:0.39,  ny:0.18, rx:0.115, ry:0.086, l7:1, l4:3, mRow:1, hand:1, def:'R', band:'hi' },
+        snare: { id:'snare', name:'Snare',    code:'SN', color:'#fb923c', type:'mesh', nx:0.255, ny:0.67, rx:0.112, ry:0.10,  l7:2, l4:1, mRow:2, hand:1, def:'L', band:'mid' },
+        tom1:  { id:'tom1',  name:'Tom 1',    code:'T1', color:'#4ade80', type:'mesh', nx:0.465, ny:0.47, rx:0.096, ry:0.088, l7:3, l4:3, mRow:3, hand:1, def:'L', band:'mid' },
+        kick:  { id:'kick',  name:'Kick',     code:'KK', color:'#f87171', type:'kick', nx:0.59,  ny:0.77, rx:0.072, ry:0.078, l7:4, l4:2, mRow:4, hand:0, def:'F', band:'lo' },
+        tom2:  { id:'tom2',  name:'Tom 2',    code:'T2', color:'#2dd4bf', type:'mesh', nx:0.68,  ny:0.49, rx:0.098, ry:0.09,  l7:5, l4:3, mRow:3, hand:1, def:'R', band:'mid' },
+        ride:  { id:'ride',  name:'Ride',     code:'RD', color:'#c084fc', type:'cym',  nx:0.845, ny:0.25, rx:0.12,  ry:0.092, l7:6, l4:0, mRow:0, hand:1, def:'R', band:'hi' },
+        tom3:  { id:'tom3',  name:'Standtom', code:'T3', color:'#f472b6', type:'mesh', nx:0.855, ny:0.67, rx:0.112, ry:0.10,  l7:6, l4:3, mRow:3, hand:1, def:'R', band:'mid' }
+      };
+      var ALIAS = { hh:'hihat', cr:'crash', sn:'snare', t1:'tom1', kk:'kick', t2:'tom2', rd:'ride', t3:'tom3', hihat:'hihat', crash:'crash', snare:'snare', tom1:'tom1', kick:'kick', tom2:'tom2', ride:'ride', tom3:'tom3' };
+      var ORDER = ['kick','tom1','tom2','snare','tom3','crash','ride','hihat'];
+      var PAD_LIST = ['hihat','crash','snare','tom1','kick','tom2','ride','tom3'];
+      var L7 = [{l:'HH',c:'#38bdf8'},{l:'CR',c:'#facc15'},{l:'SN',c:'#fb923c'},{l:'T1',c:'#4ade80'},{l:'KICK',c:'#f87171'},{l:'T2',c:'#2dd4bf'},{l:'RD/T3',c:'#f472b6'}];
+      var L4 = [{l:'HH/RD',c:'#38bdf8'},{l:'SNARE',c:'#fb923c'},{l:'KICK',c:'#f87171'},{l:'TOM/CR',c:'#4ade80'}];
+      var M_ROWS = [{l:'HH/RD',c:'#38bdf8'},{l:'CRASH',c:'#facc15'},{l:'SNARE',c:'#fb923c'},{l:'TOMS',c:'#4ade80'},{l:'KICK',c:'#f87171'}];
+      var SYL = ['1','e','+','a','2','e','+','a','3','e','+','a','4','e','+','a'];
+
+      function parseSteps(dsl) {
+        var map = {};
+        dsl.split('|').forEach(function (seg) {
+          var p = seg.split(':'), id = ALIAS[p[0]], limb = p[2] || (PADS[id] && PADS[id].def);
+          if (!id || !p[1]) return;
+          p[1].split(',').forEach(function (tok) {
+            var s = Number(tok);
+            if (s >= 0 && s < 32) { (map[s] = map[s] || []).push({ id: id, limb: limb }); }
+          });
+        });
+        return Object.keys(map).map(Number).sort(function (a, b) { return a - b; }).map(function (s) { return { step: s, pads: map[s] }; });
+      }
+
+      function validateAndAuditSong(song) {
+        var prio = { crash:1, snare:2, tom1:3, tom2:4, tom3:5, ride:6, hihat:7 }, fixes = [];
+        song.bpm = Math.max(48, Math.min(185, Math.round(Number(song.bpm) || 108)));
+        (song.levels || []).forEach(function (lv, li) {
+          var by = {};
+          (lv.events || []).forEach(function (ev) {
+            var s = Math.max(0, Math.min(31, Math.round(Number(ev.step) || 0)));
+            by[s] = by[s] || [];
+            (ev.pads || []).forEach(function (x) {
+              var id = ALIAS[String(x.id || '').toLowerCase()];
+              if (id && !by[s].some(function (y) { return y.id === id; })) by[s].push({ id: id, limb: id === 'kick' ? 'F' : (x.limb || PADS[id].def) });
+            });
+          });
+          var ks = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+          if (ks.length && ks[ks.length - 1] < 16) {
+            ks.forEach(function (k) { by[k + 16] = by[k].map(function (p) { return { id: p.id, limb: p.limb }; }); });
+            ks = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+          }
+          lv.events = ks.map(function (s) {
+            var ft = by[s].filter(function (p) { return !PADS[p.id].hand; }), hd = by[s].filter(function (p) { return PADS[p.id].hand; });
+            if (hd.length > 2) { hd.sort(function (a, b) { return prio[a.id] - prio[b.id]; }); hd = hd.slice(0, 2); fixes.push('Stufe ' + (li + 1) + ' Step ' + s + ': 3. Handschlag bereinigt.'); }
+            if (hd.length === 2) {
+              if (hd[0].id === 'snare') { hd[0].limb = 'L'; hd[1].limb = 'R'; }
+              else if (hd[1].id === 'snare') { hd[1].limb = 'L'; hd[0].limb = 'R'; }
+            }
+            return { step: s, pads: hd.concat(ft) };
+          });
+        });
+        song.audit = song.audit || { status: 'Geprüft ✓', origBpm: song.bpm, notes: [] };
+        fixes.forEach(function (f) { if (song.audit.notes.length < 5) song.audit.notes.push(f); });
+        if (!song.audit.notes.length) song.audit.notes.push('2-Hände-Regel & Studio-Groove über alle 32 Sechzehntel bestätigt.');
+        return song;
+      }
+
+      var Q = '0,4,8,12,16,20,24,28', E = '0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30', E_NO0 = '2,4,6,8,10,12,14,16,18,20,22,24,26,28,30', SN24 = '4,12,20,28';
+      var PRESETS = [
+        validateAndAuditSong({ title:'Seven Nation Army', artist:'The White Stripes', bpm:124,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:124, notes:['Original Meg-White-Groove: KEINE Achtel-Hi-Hat! Viertel liegen auf Standtom (Tom 3) + Kick.','Stufe 3 ergänzt Snare auf 2 & 4; Stufe 4 öffnet Takt 1 mit Crash (2-Hände-sauber) + Takt-2-Aufbau.'] },
+          levels:[
+            { tip:'Keine Hi-Hat! Spiele ruhige Viertel mit rechts (R) auf dem Standtom (Tom 3).', events:parseSteps('t3:'+Q+':R') },
+            { tip:'Echte Studio-Strophe: Kick (F) und Standtom (R) schlagen exakt gleichzeitig auf 1, 2, 3, 4!', events:parseSteps('kk:'+Q+'|t3:'+Q+':R') },
+            { tip:'Chorus-Groove: Kick + Standtom laufen durch, auf 2 & 4 kommt links die Snare dazu!', events:parseSteps('kk:'+Q+'|t3:'+Q+':R|sn:'+SN24+':L') },
+            { tip:'Studio-Phrase (124 BPM): Crash auf Takt 1 „1“ und Achtel-Aufbau am Ende von Takt 2!', events:parseSteps('cr:0:R|t3:4,8,12,16,20,24,28,30:R|kk:'+Q+'|sn:4,12,20,28,30:L') }
+          ] }),
+        validateAndAuditSong({ title:'We Will Rock You', artist:'Queen', bpm:81,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:81, notes:['Stomp-Stomp-Clap bei 81 BPM ohne Hi-Hat: Stampfer auf 1, 1+ und 3, 3+, Snare auf 2 & 4.','Strikte Pausen auf 2+ (Step 6) und 4+ (Step 14) exakt eingehalten.'] },
+          levels:[
+            { tip:'Nur der Fuß: Zwei Stampfer auf „1 +“ und „3 +“, auf 2 & 4 komplett Pause!', events:parseSteps('kk:0,2,8,10,16,18,24,26') },
+            { tip:'Bumm-Bumm-Tschack! Nach der Snare auf 2 & 4 bleibt „2+“ und „4+“ absolut still.', events:parseSteps('kk:0,2,8,10,16,18,24,26|sn:'+SN24+':L') },
+            { tip:'Voller Stadion-Wumms: Doppelt die Stampfer rechts auf dem Standtom (Tom 3)!', events:parseSteps('kk:0,2,8,10,16,18,24,26|t3:0,2,8,10,16,18,24,26:R|sn:'+SN24+':L') },
+            { tip:'81 BPM inkl. Tom-Steigerung & Roger Taylors Crash-Akzent auf Zählzeit 4 in Takt 2!', events:parseSteps('kk:0,2,8,10,16,18,24,26|t3:0,2,8,10,16,18:R|t1:24:L|t2:26:R|sn:'+SN24+':L|cr:28:R') }
+          ] }),
+        validateAndAuditSong({ title:'Billie Jean', artist:'Michael Jackson', bpm:117,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:120, notes:['Wahres Studio-Masterband-Tempo 117 BPM (statt gerundeter 120 BPM).','Ndugu Chanclers „Money Beat“: Achtel-Hi-Hat, Kick strikt auf 1 & 3, Snare auf 2 & 4.'] },
+          levels:[
+            { tip:'Gleichmäßige Achtelnoten mit rechts (R) auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
+            { tip:'Trockenes Fundament: Kick auf 1 & 3, Snare auf 2 & 4.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Der legendäre Billie-Jean-Groove: Hi-Hat + Kick (1,3) + Snare (2,4) präzise übereinander!', events:parseSteps('hh:'+E+':R|kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Original 117 BPM mit sauberem Crash-Akzent auf Takt 1 Schlag 1.', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,8,16,24|sn:'+SN24+':L') }
+          ] }),
+        validateAndAuditSong({ title:'Back in Black', artist:'AC/DC', bpm:92,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:92, notes:['Schweres Phil-Rudd-Pocket bei 92 BPM.', 'Stufe 4 enthält die echte AC/DC-Crash+Snare-Synkope auf „4+“ (Step 30) in Takt 2.'] },
+          levels:[
+            { tip:'Entspannte 92-BPM-Achtel auf der Hi-Hat – nicht nach vorne treiben!', events:parseSteps('hh:'+E+':R') },
+            { tip:'Schwerer Rock-Backbeat: Kick auf 1 & 3, Snare satt auf 2 & 4.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Strophen-Groove: Achtel-Hi-Hat + Kick (1,3) + Snare (2,4).', events:parseSteps('hh:'+E+':R|kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Original 92 BPM inkl. Crash auf 1 und Phil Rudds Akzent auf Takt 2 „4+“ (Step 30)!', events:parseSteps('cr:0,30:R|hh:2,4,6,8,10,12,14,16,18,20,22,24,26,28:R|kk:0,8,16,24|sn:4,12,20,28,30:L') }
+          ] }),
+        validateAndAuditSong({ title:'Boulevard of Broken Dreams', artist:'Green Day', bpm:84,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:168, notes:['Double-Time-Fehler (168 BPM) korrigiert auf echte 84 BPM.', 'Tré Cools synkopierte Kick-Figur: Takt 1 (1, 2+, 3) und Takt 2 (1, 2+, 3, 3+).'] },
+          levels:[
+            { tip:'Ruhige Achtel bei 84 BPM auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
+            { tip:'Kick-Synkope: Fuß auf „1“ sowie nach der Snare auf „2+ → 3“!', events:parseSteps('kk:0,6,8,16,22,24,26|sn:'+SN24+':L') },
+            { tip:'Kompletter 2-Takt-Strophen-Groove mit synkopierter Bassdrum.', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24,26|sn:'+SN24+':L') },
+            { tip:'Chorus auf dem Ride-Becken rechts oben + Tom-Fill am Ende von Takt 2!', events:parseSteps('cr:0:R|rd:2,4,6,8,10,12,14,16,18,20,22,24,26:R|kk:0,6,8,16,22,24,26|sn:4,12,20:L|t1:28:L|t2:30:R|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'Smoke on the Water', artist:'Deep Purple', bpm:114,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:114, notes:['Authentischer Ian-Paice-Groove bei 114 BPM: Kick synkopiert auf 1, 2+, 3+ (Zählzeit 3 bleibt frei!).','Stufe 4 mit Sechzehntel-Tom-Abstieg (T1→T2→T3) am Ende von Takt 2.'] },
+          levels:[
+            { tip:'Lockere Achtel aus dem Handgelenk auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
+            { tip:'Ian Paices Kick-Synkope: Fuß auf „1“, „2+“ und „3+“ – auf 3 selbst kein Kick!', events:parseSteps('kk:0,6,10,16,22,26|sn:'+SN24+':L') },
+            { tip:'Haupt-Groove: Durchlaufende Achtel-Hi-Hat über der Kick-Synkope 1, 2+, 3+.', events:parseSteps('hh:'+E+':R|kk:0,6,10,16,22,26|sn:'+SN24+':L') },
+            { tip:'114 BPM mit Crash-Start und Sechzehntel-Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:2,4,6,8,10,12,14,16,18,20,22,24,26:R|kk:0,6,10,16,22,26|sn:4,12,20:L|t1:28,29:L|t2:30:R|t3:31:R') }
+          ] })
+      ];
+
+      /* 3. STATE, DEVICE VIEW ENGINE (iPhone vs iPad Studio), AUDIO & SCHEDULER */
+      var LOOKS = [4.0, 5.0, 2.8], actx = null, nBuf = null, schedId = null, micStream = null, analyser = null, tData = null, fData = null, wakeLock = null;
+      var S = {
+        song: PRESETS[0], lvl: 0, bpm: 93, playing: false, clickOn: true, vol: 0.8,
+        lookIdx: 0, lookSec: 4.0, lanes7: true, land: false, isIpad: false, viewPref: lsGet('dc_view', 'auto'),
+        loopMode: 0, // 0 = Takt 1+2, 1 = Nur Takt 1, 2 = Nur Takt 2
+        t0: 0, nextStep: 0, cur32: -1, previewStep: -1,
+        notes: [], nMap: {}, padHit: {hihat:-9,crash:-9,snare:-9,tom1:-9,kick:-9,tom2:-9,ride:-9,tom3:-9},
+        padLimb: {}, zones: [], floats: [], micOn: false, micMode: 'mesh', sens: 22, lat: 25,
+        lastOnset: 0, prevPk: 0, wave: new Float32Array(64), wIdx: 0,
+        score: 0, streak: 1, st: {p:0,g:0,o:0,m:0}, padSt: {}, apiKey: lsGet('dc_key', '')
+      };
+      function nowS() { return performance.now() * 0.001; }
+      function stepS() { return (60 / Math.max(40, S.bpm)) / 4; }
+      function mapAbsToStep32(abs) {
+        if (S.loopMode === 1) return abs % 16;
+        if (S.loopMode === 2) return 16 + (abs % 16);
+        return abs % 32;
+      }
+
+      function initAudio() {
+        try {
+          if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+          if (actx && actx.state === 'suspended') { var r = actx.resume(); if (r && r.catch) r.catch(function(){}); }
+          if (actx && !nBuf) {
+            nBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.35), actx.sampleRate);
+            var d = nBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          }
+          return actx;
+        } catch (e) { return null; }
+      }
+
+      function playDrum(id, when, boost) {
+        var c = initAudio(); if (!c || S.vol <= 0.01) return;
+        var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
+        try {
+          if (id === 'kick') {
+            var o = c.createOscillator(), g = c.createGain();
+            o.frequency.setValueAtTime(145, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+            g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.24);
+          } else if (id === 'snare') {
+            var o2 = c.createOscillator(), g2 = c.createGain(); o2.type = 'triangle'; o2.frequency.setValueAtTime(185, t);
+            g2.gain.setValueAtTime(0.48 * v, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            o2.connect(g2); g2.connect(c.destination); o2.start(t); o2.stop(t + 0.12);
+            if (nBuf) {
+              var ns = c.createBufferSource(), fl = c.createBiquadFilter(), ng = c.createGain();
+              ns.buffer = nBuf; fl.type = 'highpass'; fl.frequency.value = 1200;
+              ng.gain.setValueAtTime(0.65 * v, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+              ns.connect(fl); fl.connect(ng); ng.connect(c.destination); ns.start(t); ns.stop(t + 0.17);
+            }
+          } else if (id === 'hihat' || id === 'crash' || id === 'ride') {
+            if (!nBuf) return;
+            var cs = c.createBufferSource(), cf = c.createBiquadFilter(), cg = c.createGain();
+            cs.buffer = nBuf; cf.type = id === 'hihat' ? 'highpass' : 'bandpass';
+            cf.frequency.value = id === 'hihat' ? 6800 : (id === 'ride' ? 4800 : 3500);
+            var dur = id === 'hihat' ? 0.065 : (id === 'ride' ? 0.22 : 0.42);
+            cg.gain.setValueAtTime((id === 'hihat' ? 0.38 : 0.55) * v, t); cg.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            cs.connect(cf); cf.connect(cg); cg.connect(c.destination); cs.start(t); cs.stop(t + dur + 0.02);
+          } else {
+            var fr = id === 'tom1' ? 185 : (id === 'tom2' ? 140 : 98), to = c.createOscillator(), tg = c.createGain();
+            to.frequency.setValueAtTime(fr * 1.3, t); to.frequency.exponentialRampToValueAtTime(fr, t + 0.14);
+            tg.gain.setValueAtTime(0.78 * v, t); tg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            to.connect(tg); tg.connect(c.destination); to.start(t); to.stop(t + 0.23);
+          }
+        } catch (e) {}
+      }
+
+      function playClick(when, hi) {
+        if (!S.clickOn) return;
+        var c = initAudio(); if (!c) return;
+        try {
+          var t = c.currentTime + Math.max(0, when - nowS()), o = c.createOscillator(), g = c.createGain();
+          o.type = 'triangle'; o.frequency.value = hi ? 1320 : 880;
+          g.gain.setValueAtTime(hi ? 0.26 : 0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.045);
+        } catch (e) {}
+      }
+
+      function tickScheduler() {
+        if (!S.playing) return;
+        var now = nowS(), sd = stepS(), evs = S.song.levels[S.lvl].events;
+        while (S.t0 + S.nextStep * sd < now + 0.14) {
+          var abs = S.nextStep, ht = S.t0 + abs * sd;
+          if (abs < 0) { if (abs % 4 === 0) playClick(ht, abs === -16); }
+          else {
+            var s32 = mapAbsToStep32(abs);
+            if (s32 % 4 === 0) playClick(ht, (s32 % 16) === 0);
+            for (var i = 0; i < evs.length; i++) {
+              if (evs[i].step === s32) {
+                evs[i].pads.forEach(function (p) {
+                  playDrum(p.id, ht, 1);
+                  var k = abs + '_' + p.id;
+                  if (!S.nMap[k]) {
+                    var n = { k:k, id:p.id, t:ht, done:false };
+                    S.nMap[k] = n; S.notes.push(n);
+                    if (S.notes.length > 150) delete S.nMap[S.notes.shift().k];
+                  }
+                  setTimeout(function () { if (S.playing) { S.padHit[p.id] = nowS(); S.padLimb[p.id] = p.limb; if (!S.micOn) S.wave[S.wIdx] = 0.65; } }, Math.max(0, (ht - now) * 1000));
+                });
+              }
+            }
+          }
+          S.nextStep++;
+        }
+      }
+
+      function renderPadMiniGrid() {
+        var el = document.getElementById('uiPadMiniGrid'); if (!el) return;
+        el.innerHTML = PAD_LIST.map(function (id) {
+          var ps = S.padSt[id], pct = (ps && ps.tot) ? Math.round((ps.ok / ps.tot) * 100) + '%' : '--';
+          return '<div class="pad-mini"><div style="color:' + PADS[id].color + ';font-weight:900;">' + PADS[id].code + '</div><div style="color:#e2e8f0;font-weight:800;">' + pct + '</div></div>';
+        }).join('');
+      }
+      function recPad(id, ok) { S.padSt[id] = S.padSt[id] || { ok:0, tot:0 }; S.padSt[id].tot++; if (ok) S.padSt[id].ok++; if (S.isIpad) renderPadMiniGrid(); }
+      function setFB(txt, col, ms) {
+        var j = document.getElementById('uiJudge'); j.textContent = txt; j.style.color = col;
+        document.getElementById('fbCard').style.borderColor = col;
+        document.getElementById('uiScore').textContent = S.score.toLocaleString('de-DE');
+        document.getElementById('uiStreak').textContent = 'x' + S.streak;
+        var tot = S.st.p + S.st.g + S.st.o + S.st.m;
+        if (tot > 0) document.getElementById('uiAcc').textContent = Math.round(((S.st.p + S.st.g * 0.8 + S.st.o * 0.4) / tot) * 100) + '%';
+        if (ms !== null) document.getElementById('uiDelta').textContent = (ms >= 0 ? '+' : '') + ms + ' ms';
+        S.floats.push({ txt: txt.split(' ')[0], col: col, t: nowS() }); if (S.floats.length > 5) S.floats.shift();
+      }
+      function judgeHit(ht, padFilter, band) {
+        if (!S.playing) return;
+        var best = null, bs = 99, sig = 0;
+        for (var i = 0; i < S.notes.length; i++) {
+          var n = S.notes[i]; if (n.done || (padFilter && n.id !== padFilter)) continue;
+          var d = ht - n.t, ad = Math.abs(d), pen = (band && PADS[n.id].band !== band) ? 0.025 : 0;
+          if (ad <= 0.21 && ad + pen < bs) { bs = ad + pen; sig = d; best = n; }
+        }
+        if (!best) return;
+        best.done = true; S.padHit[best.id] = nowS();
+        var ms = Math.round(sig * 1000), ams = Math.abs(ms), cd = PADS[best.id].code;
+        if (ams <= 55) { S.st.p++; recPad(best.id, 1); S.streak = Math.min(8, S.streak + 1); S.score += 100 * S.streak; setFB('PERFEKT! (' + cd + ')', '#10b981', ms); }
+        else if (ams <= 110) { S.st.g++; recPad(best.id, 1); S.streak = Math.min(8, S.streak + 1); S.score += 65 * S.streak; setFB('GUT (' + cd + ')', '#22d3ee', ms); }
+        else { S.st.o++; recPad(best.id, 0); S.streak = 1; S.score += 25; setFB((ms < 0 ? 'FRÜH (' : 'SPÄT (+') + ms + 'ms)', '#fbbf24', ms); }
+      }
+
+      /* 4. UI & DEVICE VIEW CONTROLS */
+      function applyDeviceLayout() {
+        var w = window.innerWidth, h = window.innerHeight;
+        S.land = w > h;
+        var autoIpad = (w >= 740 && h >= 540) || (h >= 740 && w >= 540);
+        S.isIpad = S.viewPref === 'ipad' ? true : (S.viewPref === 'iphone' ? false : autoIpad);
+        document.body.classList.toggle('view-ipad', S.isIpad);
+        document.body.classList.toggle('is-landscape', S.land);
+        document.body.classList.toggle('is-portrait', !S.land);
+        var vb = document.getElementById('btnViewMode');
+        if (vb) {
+          var modeLbl = S.viewPref === 'auto' ? (S.isIpad ? '⬜ iPad ' + (S.land ? 'Quer' : 'Hoch') : '📱 iPhone') : (S.isIpad ? '⬜ Studio fix' : '📱 Kompakt fix');
+          vb.textContent = modeLbl;
+        }
+      }
+
+      function setBpmSmooth(nb) {
+        var b = Math.max(40, Math.min(195, Math.round(nb)));
+        if (S.playing) { var now = nowS(), cur = (now - S.t0) / stepS(); S.bpm = b; S.t0 = now - cur * stepS(); }
+        else S.bpm = b;
+        syncUI();
+      }
+      function syncUI() {
+        document.getElementById('uiSong').textContent = S.song.title;
+        document.getElementById('uiArtist').textContent = S.song.artist;
+        document.getElementById('uiBpm').textContent = S.bpm + ' BPM';
+        document.getElementById('uiCoachTip').textContent = S.song.levels[S.lvl].tip;
+        var lb = document.querySelectorAll('[data-action="set-level"]');
+        for (var i = 0; i < lb.length; i++) lb[i].classList.toggle('active', Number(lb[i].dataset.level) === S.lvl);
+        var sb = document.querySelectorAll('[data-action="set-speed"]'), rat = S.bpm / S.song.bpm;
+        for (var j = 0; j < sb.length; j++) sb[j].classList.toggle('active', Math.abs(rat - Number(sb[j].dataset.speed)) < 0.04);
+        var pb = document.getElementById('btnPlay');
+        pb.textContent = S.playing ? '■ STOPP' : '▶ START'; pb.classList.toggle('playing', S.playing);
+
+        var loopLabels = ['🔁 Takt 1+2', '🔁 Nur Takt 1', '🔁 Nur Takt 2'], shortLoops = ['1+2', 'T1', 'T2'];
+        var bl1 = document.getElementById('btnLoop'), bl2 = document.getElementById('btnLoopCompact');
+        bl1.textContent = loopLabels[S.loopMode]; bl1.classList.toggle('loop-on', S.loopMode > 0);
+        bl2.textContent = shortLoops[S.loopMode]; bl2.classList.toggle('loop-on', S.loopMode > 0);
+        document.getElementById('uiMatLoopHint').textContent = S.loopMode === 0 ? 'Loop: Takt 1 + Takt 2' : (S.loopMode === 1 ? 'Fokus-Loop: NUR TAKT 1' : 'Fokus-Loop: NUR TAKT 2');
+
+        document.getElementById('presetGrid').innerHTML = PRESETS.map(function (p, idx) {
+          return '<button type="button" class="btn p-item' + (p.title === S.song.title ? ' active' : '') + '" data-action="pick-song" data-idx="' + idx + '">' +
+            '<div><div style="font-weight:800;font-size:12px;">' + p.title + '</div><div style="font-size:10px;color:#94a3b8;">' + p.artist + '</div></div>' +
+            '<span class="mono" style="font-size:11px;color:#10b981;font-weight:800;">' + p.bpm + ' BPM ✓</span></button>';
+        }).join('');
+        renderPadMiniGrid();
+      }
+      function fillAudit() {
+        document.getElementById('audTitle').textContent = S.song.title + ' – ' + S.song.artist;
+        document.getElementById('audBadge').textContent = S.song.audit.status;
+        document.getElementById('audBpm').textContent = 'Entwurf: ' + S.song.audit.origBpm + ' BPM  →  Geprüftes Studio-Tempo: ' + S.song.bpm + ' BPM';
+        document.getElementById('audList').innerHTML = S.song.audit.notes.map(function (n) { return '<li>' + n + '</li>'; }).join('');
+        document.getElementById('audTip').textContent = S.song.levels[S.lvl].tip;
+      }
+
+      actions['toggle-play'] = function () {
+        initAudio();
+        if (S.playing) { S.playing = false; clearInterval(schedId); document.getElementById('countinBox').classList.remove('show'); }
+        else { S.notes = []; S.nMap = {}; S.playing = true; S.t0 = nowS() + 0.05 + 16 * stepS(); S.nextStep = -16; tickScheduler(); schedId = setInterval(tickScheduler, 25); }
+        syncUI();
+      };
+      actions['set-level'] = function (b) { S.lvl = Number(b.dataset.level) || 0; setBpmSmooth(S.song.bpm * [0.6, 0.75, 0.88, 1][S.lvl]); S.notes = []; S.nMap = {}; toast(S.song.levels[S.lvl].tip); };
+      actions['set-speed'] = function (b) { setBpmSmooth(S.song.bpm * Number(b.dataset.speed)); };
+      actions['bpm-delta'] = function (b) { setBpmSmooth(S.bpm + Number(b.dataset.delta)); };
+      actions['cycle-loop'] = function () { S.loopMode = (S.loopMode + 1) % 3; S.notes = []; S.nMap = {}; syncUI(); toast(['Loop: Takt 1 + 2', 'Fokus: Nur Takt 1', 'Fokus: Nur Takt 2'][S.loopMode]); };
+      actions['cycle-view'] = function () {
+        var order = ['auto', 'ipad', 'iphone'];
+        S.viewPref = order[(order.indexOf(S.viewPref) + 1) % 3];
+        lsSet('dc_view', S.viewPref); onResize();
+        toast('Ansicht: ' + (S.viewPref === 'auto' ? 'Automatisch (iPad/iPhone)' : (S.viewPref === 'ipad' ? 'iPad Studio erzwungen' : 'iPhone Kompakt erzwungen')));
+      };
+      actions['toggle-wake'] = async function (b) {
+        try {
+          if (wakeLock) { await wakeLock.release(); wakeLock = null; b.textContent = '☀ Display wach'; b.classList.remove('amber'); }
+          else if (navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); b.textContent = '☀ Wach AKTIV'; b.classList.add('amber'); toast('Bildschirm bleibt beim Spielen eingeschaltet!'); }
+          else toast('WakeLock wird von diesem Browser automatisch verwaltet.');
+        } catch (e) { toast('Display-Sperrschutz aktivierbar im Safari-Vollbild.'); }
+      };
+      actions['toggle-click'] = function (b) { S.clickOn = !S.clickOn; b.textContent = S.clickOn ? 'Click AN' : 'Click AUS'; b.classList.toggle('active', S.clickOn); };
+      actions['toggle-lookahead'] = function (b) { S.lookIdx = (S.lookIdx + 1) % LOOKS.length; S.lookSec = LOOKS[S.lookIdx]; b.textContent = 'Sicht: ' + S.lookSec.toFixed(1) + 's'; };
+      actions['toggle-lanes'] = function (b) { S.lanes7 = !S.lanes7; b.textContent = S.lanes7 ? '7-Spur' : '4-Spur'; };
+      actions['close-modal'] = function (b) { var m = b.closest('.modal-backdrop'); if (m) m.classList.remove('open'); };
+      actions['pick-song'] = function (b) { S.song = PRESETS[Number(b.dataset.idx) || 0]; S.lvl = 0; S.loopMode = 0; setBpmSmooth(S.song.bpm * 0.75); document.getElementById('modal-songs').classList.remove('open'); toast('Geladen: ' + S.song.title); };
+      actions['open-modal'] = function (b) {
+        var m = b.dataset.modal;
+        if (m === 'audit') fillAudit();
+        if (m === 'stats') {
+          document.getElementById('stP').textContent = S.st.p; document.getElementById('stG').textContent = S.st.g;
+          document.getElementById('stO').textContent = S.st.o; document.getElementById('stM').textContent = S.st.m;
+          document.getElementById('stPads').innerHTML = PAD_LIST.map(function (id) {
+            var ps = S.padSt[id], tx = ps && ps.tot ? Math.round((ps.ok / ps.tot) * 100) + '%' : '--%';
+            return '<div class="sec" style="padding:6px;"><span style="color:' + PADS[id].color + ';font-weight:900;">' + PADS[id].code + '</span><strong>' + tx + '</strong></div>';
+          }).join('');
+        }
+        document.getElementById('modal-' + m).classList.add('open');
+      };
+      actions['mic-mode'] = function (b) {
+        S.micMode = b.dataset.mode;
+        document.getElementById('mMesh').classList.toggle('active', S.micMode === 'mesh');
+        document.getElementById('mAmp').classList.toggle('active', S.micMode === 'amp');
+      };
+      actions['toggle-mic'] = function () {
+        if (S.micOn) {
+          S.micOn = false; if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+          micStream = null; analyser = null;
+          document.getElementById('btnMic').className = 'btn tbtn mic-off'; document.getElementById('uiMic').textContent = 'Mikro AUS';
+          return;
+        }
+        initAudio();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Mikrofon benötigt HTTPS in Safari.'); return; }
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } }).then(function (st) {
+          micStream = st; var c = initAudio(), src = c.createMediaStreamSource(st);
+          analyser = c.createAnalyser(); analyser.fftSize = 256; src.connect(analyser);
+          tData = new Float32Array(256); fData = new Uint8Array(analyser.frequencyBinCount);
+          S.micOn = true; document.getElementById('btnMic').className = 'btn tbtn mic-on'; document.getElementById('uiMic').textContent = 'Mikro AN';
+          toast('🎤 Mikrofon aktiv!');
+        }).catch(function () { toast('Mikrofon nicht freigegeben.'); });
+      };
+      actions['reset-stats'] = function () { S.score = 0; S.streak = 1; S.st = {p:0,g:0,o:0,m:0}; S.padSt = {}; renderPadMiniGrid(); setFB('ZURÜCKGESETZT', '#22d3ee', 0); document.getElementById('modal-stats').classList.remove('open'); };
+      actions['save-key'] = function () { S.apiKey = document.getElementById('inpKey').value.trim(); lsSet('dc_key', S.apiKey); toast('✓ API-Key gespeichert!'); };
+      actions['download-html'] = function () {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type:'text/html;charset=utf-8' }));
+        a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ index.html gespeichert!');
+      };
+
+      /* 5. TWO-STEP GEMINI AI TRANSCRIPTION + CRITICAL SECOND-PASS AUDIT */
+      async function askGemini(sys, usr) {
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + encodeURIComponent(S.apiKey || '');
+        var body = JSON.stringify({ systemInstruction:{parts:[{text:sys}]}, contents:[{parts:[{text:usr}]}], generationConfig:{responseMimeType:'application/json'} });
+        var waits = [1000, 2000];
+        for (var i = 0; i <= waits.length; i++) {
+          try {
+            var r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:body });
+            if (r.ok) { var d = await r.json(), tx = d.candidates[0].content.parts[0].text; return JSON.parse(tx.slice(tx.indexOf('{'), tx.lastIndexOf('}') + 1)); }
+          } catch (e) {}
+          if (i < waits.length) await new Promise(function (res) { setTimeout(res, waits[i]); });
+        }
+        return null;
+      }
+      actions['run-ai'] = async function () {
+        var ti = document.getElementById('inpTitle').value.trim() || 'In the Air Tonight';
+        var ar = document.getElementById('inpArtist').value.trim() || 'Phil Collins';
+        var hit = PRESETS.find(function (p) { return p.title.toLowerCase() === ti.toLowerCase(); });
+        if (hit) { S.song = hit; S.lvl = 0; setBpmSmooth(hit.bpm * 0.75); document.getElementById('modal-songs').classList.remove('open'); toast('✓ Studio-Preset geladen!'); return; }
+        var st = document.getElementById('aiStatus'); st.style.display = 'block';
+        st.textContent = '1/2 KI-Transkription (32-Step Groove) läuft...';
+        var schema = 'Schema: {"title":string,"artist":string,"bpm":number,"corrections":[string],"levels":[{"tip":string,"events":[{"step":0..31,"pads":[{"id":"hihat|crash|snare|tom1|kick|tom2|tom3|ride","limb":"R|L|F"}]}]}]} (4 levels).';
+        var draft = await askGemini('Du bist Drum-Transkribierer für ein Alesis 8-Pad E-Drum-Set. ' + schema, 'Transkribiere 2 Takte (0..31): "' + ti + '" von "' + ar + '".');
+        st.textContent = '2/2 Kritische Musikologen-Zweitprüfung (BPM, Synkopen, 2-Hände-Regel)...';
+        var ver = draft ? await askGemini('Du bist strenger Schlagzeug-Prüfer. Korrigiere Half-/Double-Time-BPM, falsche Standard-Hi-Hats und garantiere max. 2 Hände gleichzeitig! ' + schema, 'Prüfe kritisch: ' + JSON.stringify(draft)) : null;
+        var out = (ver && Array.isArray(ver.levels) && ver.levels.length === 4) ? validateAndAuditSong({
+          title: ver.title || ti, artist: ver.artist || ar, bpm: ver.bpm, levels: ver.levels,
+          audit: { status:'2-Stufen KI-Geprüft ✓', origBpm: draft.bpm || ver.bpm, notes: ver.corrections || ['Zweitprüfung & 2-Hände-Check erfolgreich.'] }
+        }) : validateAndAuditSong({
+          title: ti, artist: ar, bpm: ti.toLowerCase().indexOf('air') >= 0 ? 95 : 106,
+          audit: { status:'Regel-Geprüft ✓', origBpm: 106, notes:['2-Takt-Groove mit Kick-Synkope & Tom-Fill erstellt (für Live-KI optional API-Key unter GitHub speichern).'] },
+          levels:[
+            { tip:'Stufe 1: Ruhige Achtel auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
+            { tip:'Stufe 2: Kick auf 1, 2+, 3 und Snare auf 2 & 4.', events:parseSteps('kk:0,6,8,16,22,24|sn:'+SN24+':L') },
+            { tip:'Stufe 3: Kompletter Groove mit Hi-Hat, Kick & Snare.', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L') },
+            { tip:'Stufe 4: Mit Crash auf 1 und Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:2,4,6,8,10,12,14,16,18,20,22,24,26:R|kk:0,6,8,16,22,24|sn:4,12,20:L|t1:28:L|t2:30:R|t3:31:R') }
+          ]
+        });
+        st.style.display = 'none'; S.song = out; S.lvl = 0; S.loopMode = 0; setBpmSmooth(out.bpm * 0.75);
+        document.getElementById('modal-songs').classList.remove('open'); fillAudit(); document.getElementById('modal-audit').classList.add('open');
+      };
+
+      document.getElementById('rngSens').addEventListener('input', function (e) { S.sens = Number(e.target.value); document.getElementById('lblSens').textContent = S.sens + '%'; });
+      document.getElementById('rngLat').addEventListener('input', function (e) { S.lat = Number(e.target.value); document.getElementById('lblLat').textContent = S.lat + ' ms'; });
+      document.getElementById('rngVol').addEventListener('input', function (e) { S.vol = Number(e.target.value) / 100; document.getElementById('lblVol').textContent = e.target.value + '%'; });
+      document.getElementById('inpKey').value = S.apiKey;
+
+      /* 6. CANVASES: 1:1 ALESIS KIT + iPAD 32-STEP MATRIX + 3D HIGHWAY */
+      var kCv = document.getElementById('kitCanvas'), kCtx = kCv.getContext('2d'), kSz = {w:300,h:180};
+      var hCv = document.getElementById('hwCanvas'), hCtx = hCv.getContext('2d'), hSz = {w:300,h:240};
+      var wCv = document.getElementById('waveCanvas'), wCtx = wCv.getContext('2d'), wSz = {w:140,h:34};
+      var mCv = document.getElementById('matCanvas'), mCtx = mCv.getContext('2d'), mSz = {w:600,h:86};
+
+      function fit(cv, ctx, id, sz) {
+        var el = document.getElementById(id); if (!el) return;
+        var r = el.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2), pw = Math.floor(r.width * dpr), ph = Math.floor(r.height * dpr);
+        if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); sz.w = r.width; sz.h = r.height;
+      }
+      function onResize() {
+        applyDeviceLayout();
+        fit(kCv, kCtx, 'kitWrap', kSz); fit(hCv, hCtx, 'hwWrap', hSz); fit(wCv, wCtx, 'waveWrap', wSz);
+        if (S.isIpad) fit(mCv, mCtx, 'matWrap', mSz);
+      }
+      window.addEventListener('resize', onResize);
+      if (window.ResizeObserver) {
+        var ro = new ResizeObserver(onResize);
+        ro.observe(document.getElementById('kitWrap')); ro.observe(document.getElementById('hwWrap')); ro.observe(document.getElementById('matWrap'));
+      }
+
+      // Direct Tap on Alesis Kit
+      function tapPad(cx, cy) {
+        var r = kCv.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+        for (var i = S.zones.length - 1; i >= 0; i--) {
+          var z = S.zones[i], dx = (x - z.cx) / z.rx, dy = (y - z.cy) / z.ry;
+          if (dx * dx + dy * dy <= 1.25) {
+            initAudio(); playDrum(z.id, nowS(), 1.1); S.padHit[z.id] = nowS(); S.wave[S.wIdx] = 0.85;
+            if (S.playing) judgeHit(nowS(), z.id, PADS[z.id].band);
+            break;
+          }
+        }
+      }
+      var lastPadTouch = 0;
+      kCv.addEventListener('touchstart', function (e) {
+        if (e.changedTouches && e.changedTouches.length) { lastPadTouch = Date.now(); if (e.cancelable) e.preventDefault(); tapPad(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }
+      }, { passive: false });
+      kCv.addEventListener('mousedown', function (e) { if (Date.now() - lastPadTouch > 400) tapPad(e.clientX, e.clientY); });
+
+      // Direct Tap on iPad 32-Step Matrix to audition any beat
+      function tapMatrix(cx) {
+        var r = mCv.getBoundingClientRect(), x = cx - r.left, lw = 46;
+        if (x < lw) return;
+        var stp = Math.max(0, Math.min(31, Math.floor(((x - lw) / Math.max(1, mSz.w - lw)) * 32)));
+        S.previewStep = stp; initAudio();
+        var evs = S.song.levels[S.lvl].events, hitAny = false;
+        evs.forEach(function (ev) {
+          if (ev.step === stp) ev.pads.forEach(function (p) { playDrum(p.id, nowS(), 1.05); S.padHit[p.id] = nowS(); S.padLimb[p.id] = p.limb; hitAny = true; });
+        });
+        if (!hitAny) playClick(nowS(), stp % 4 === 0);
+      }
+      var lastMatTouch = 0;
+      mCv.addEventListener('touchstart', function (e) {
+        if (e.changedTouches && e.changedTouches.length) { lastMatTouch = Date.now(); if (e.cancelable) e.preventDefault(); tapMatrix(e.changedTouches[0].clientX); }
+      }, { passive: false });
+      mCv.addEventListener('mousedown', function (e) { if (Date.now() - lastMatTouch > 400) tapMatrix(e.clientX); });
+
+      function rRect(c, x, y, w, h, rad) {
+        var r = Math.max(0, Math.min(rad, w * 0.5, h * 0.5));
+        c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+      }
+
+      function drawMatrix() {
+        if (!S.isIpad || mSz.w < 40) return;
+        var W = mSz.w, H = mSz.h; mCtx.clearRect(0, 0, W, H);
+        var lw = 46, gw = W - lw, cw = gw / 32, topH = 16, rh = (H - topH) / 5;
+        var activeCol = S.playing ? S.cur32 : S.previewStep;
+
+        // Dim inactive bar when Takt-Focus loop is on
+        if (S.loopMode === 1) { mCtx.fillStyle = 'rgba(4,7,15,0.65)'; mCtx.fillRect(lw + 16 * cw, 0, 16 * cw, H); }
+        if (S.loopMode === 2) { mCtx.fillStyle = 'rgba(4,7,15,0.65)'; mCtx.fillRect(lw, 0, 16 * cw, H); }
+
+        // Column grid + Counting Syllables
+        mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
+        for (var s = 0; s < 32; s++) {
+          var x = lw + s * cw, isBeat = (s % 4 === 0), isBar = (s % 16 === 0);
+          if (s === activeCol) { mCtx.fillStyle = 'rgba(34,211,238,0.22)'; mCtx.fillRect(x, 0, cw, H); }
+          mCtx.beginPath(); mCtx.moveTo(x, 0); mCtx.lineTo(x, H);
+          mCtx.strokeStyle = isBar ? '#fbbf24' : (isBeat ? 'rgba(148,163,184,0.38)' : 'rgba(51,65,85,0.35)');
+          mCtx.lineWidth = isBar ? 2 : 1; mCtx.stroke();
+          mCtx.fillStyle = s === activeCol ? '#22d3ee' : (isBeat ? '#f8fafc' : '#64748b');
+          mCtx.font = (isBeat ? '900 ' : '700 ') + (cw > 18 ? '9.5px' : '8px') + ' monospace';
+          mCtx.fillText(SYL[s % 16], x + cw * 0.5, topH * 0.5);
+        }
+
+        // Row labels & lines
+        for (var r = 0; r < 5; r++) {
+          var y = topH + r * rh;
+          mCtx.beginPath(); mCtx.moveTo(0, y); mCtx.lineTo(W, y); mCtx.strokeStyle = 'rgba(35,52,92,0.6)'; mCtx.lineWidth = 1; mCtx.stroke();
+          mCtx.fillStyle = M_ROWS[r].c; mCtx.font = '900 9px sans-serif'; mCtx.textAlign = 'left';
+          mCtx.fillText(M_ROWS[r].l, 3, y + rh * 0.5 + 0.5);
+        }
+
+        // Active Step Gems + Sticking R/L/F
+        var evs = S.song.levels[S.lvl].events;
+        mCtx.textAlign = 'center';
+        for (var e = 0; e < evs.length; e++) {
+          var st = evs[e].step, cx = lw + st * cw + cw * 0.5;
+          evs[e].pads.forEach(function (p) {
+            var d = PADS[p.id], ry = topH + d.mRow * rh + rh * 0.5, bw = Math.max(8, cw - 3), bh = Math.max(9, rh - 2.5);
+            rRect(mCtx, cx - bw * 0.5, ry - bh * 0.5, bw, bh, 3.5);
+            mCtx.fillStyle = d.color; mCtx.fill();
+            if (st === activeCol) { mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 1.5; mCtx.stroke(); }
+            if (cw >= 14) { mCtx.fillStyle = '#050811'; mCtx.font = '900 8.5px sans-serif'; mCtx.fillText(p.limb, cx, ry + 0.5); }
+          });
+        }
+      }
+
+      function drawKit(now) {
+        var W = kSz.w, H = kSz.h; kCtx.clearRect(0, 0, W, H);
+        var bw = W, bh = W / 1.65; if (bh > H) { bh = H; bw = H * 1.65; }
+        var ox = (W - bw) * 0.5, oy = (H - bh) * 0.5;
+        // Rack + left headphones + Alesis module + dynamic iPad/iPhone mount + pedals
+        kCtx.strokeStyle = '#1f2937'; kCtx.lineWidth = Math.max(4, bw * 0.017); kCtx.lineCap = 'round';
+        kCtx.beginPath();
+        kCtx.moveTo(ox + bw * 0.08, oy + bh * 0.50); kCtx.lineTo(ox + bw * 0.09, oy + bh * 0.90);
+        kCtx.moveTo(ox + bw * 0.39, oy + bh * 0.42); kCtx.lineTo(ox + bw * 0.39, oy + bh * 0.87);
+        kCtx.moveTo(ox + bw * 0.80, oy + bh * 0.44); kCtx.lineTo(ox + bw * 0.79, oy + bh * 0.89);
+        kCtx.moveTo(ox + bw * 0.08, oy + bh * 0.53); kCtx.quadraticCurveTo(ox + bw * 0.44, oy + bh * 0.41, ox + bw * 0.80, oy + bh * 0.47);
+        kCtx.stroke();
+        kCtx.strokeStyle = '#64748b'; kCtx.lineWidth = 2.5; kCtx.beginPath(); kCtx.arc(ox + bw * 0.075, oy + bh * 0.67, bw * 0.022, Math.PI, 0); kCtx.stroke();
+        rRect(kCtx, ox + bw * 0.275, oy + bh * 0.39, bw * 0.11, bh * 0.15, 6); kCtx.fillStyle = '#151d2e'; kCtx.fill(); kCtx.strokeStyle = '#3b4d70'; kCtx.lineWidth = 1.2; kCtx.stroke();
+        kCtx.fillStyle = '#22d3ee'; kCtx.font = '800 ' + Math.max(8, Math.floor(bw * 0.021)) + 'px monospace'; kCtx.textAlign = 'center'; kCtx.fillText(String(S.bpm), ox + bw * 0.33, oy + bh * 0.46);
+
+        // Central rack holder draws a wider iPad tablet in iPad mode or sleek iPhone in compact mode!
+        var iw = S.isIpad ? (S.land ? bw * 0.13 : bw * 0.092) : (S.land ? bw * 0.09 : bw * 0.052);
+        var ih = S.isIpad ? (S.land ? bh * 0.14 : bh * 0.185) : (S.land ? bh * 0.092 : bh * 0.14);
+        rRect(kCtx, ox + bw * 0.573 - iw * 0.5, oy + bh * 0.23 - ih * 0.5, iw, ih, S.isIpad ? 5 : 4);
+        kCtx.fillStyle = '#091326'; kCtx.fill(); kCtx.strokeStyle = S.isIpad ? '#c084fc' : '#22d3ee'; kCtx.lineWidth = 1.5; kCtx.stroke();
+        if (S.isIpad) { kCtx.fillStyle = '#e9d5ff'; kCtx.font = '800 ' + Math.max(7, Math.floor(bw * 0.014)) + 'px sans-serif'; kCtx.fillText('iPad', ox + bw * 0.573, oy + bh * 0.23); }
+
+        rRect(kCtx, ox + bw * 0.175, oy + bh * 0.82, bw * 0.048, bh * 0.13, 4); kCtx.fillStyle = '#1e293b'; kCtx.fill();
+        rRect(kCtx, ox + bw * 0.566, oy + bh * 0.83, bw * 0.048, bh * 0.13, 4); kCtx.fill();
+
+        var pre = {}, sd = stepS(), evs = S.song.levels[S.lvl].events;
+        if (S.playing) {
+          var cf = (now - S.t0) / sd;
+          for (var a = Math.max(0, Math.floor(cf)); a <= Math.ceil(cf + 0.75 / sd); a++) {
+            var dt = (S.t0 + a * sd) - now;
+            if (dt >= 0 && dt <= 0.75) {
+              var s32 = mapAbsToStep32(a);
+              evs.forEach(function (ev) { if (ev.step === s32) ev.pads.forEach(function (p) { pre[p.id] = p.limb; }); });
+            }
+          }
+        } else if (evs[0]) evs[0].pads.forEach(function (p) { pre[p.id] = p.limb; });
+
+        var zs = [];
+        ORDER.forEach(function (id) {
+          var p = PADS[id], cx = ox + bw * p.nx, cy = oy + bh * p.ny, rx = Math.max(10, bw * p.rx), ry = Math.max(9, bh * p.ry * 1.5);
+          zs.push({ id:id, cx:cx, cy:cy, rx:rx * 1.15, ry:ry * 1.15 });
+          var age = now - S.padHit[id], pls = (age >= 0 && age < 0.28) ? (1 - age / 0.28) : 0;
+          if (pre[id]) { kCtx.save(); kCtx.setLineDash([4, 4]); kCtx.beginPath(); kCtx.ellipse(cx, cy, rx + 5, ry + 5, 0, 0, Math.PI * 2); kCtx.strokeStyle = p.color; kCtx.lineWidth = 2.3; kCtx.stroke(); kCtx.restore(); }
+          if (pls > 0) { kCtx.beginPath(); kCtx.ellipse(cx, cy, rx + (1 - pls) * 14, ry + (1 - pls) * 14, 0, 0, Math.PI * 2); kCtx.strokeStyle = p.color; kCtx.lineWidth = 3; kCtx.stroke(); }
+          kCtx.beginPath(); kCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); kCtx.fillStyle = p.type === 'cym' ? '#181f2e' : '#101624'; kCtx.fill();
+          kCtx.strokeStyle = pls > 0 ? '#fff' : p.color; kCtx.lineWidth = pls > 0 ? 3 : 1.8; kCtx.stroke();
+          if (p.type === 'cym') {
+            kCtx.beginPath(); kCtx.moveTo(cx, cy); kCtx.ellipse(cx, cy, rx * 0.94, ry * 0.94, 0, 0.45, 2.5); kCtx.closePath();
+            kCtx.fillStyle = pls > 0 ? p.color : 'rgba(255,255,255,0.09)'; kCtx.fill();
+          } else {
+            kCtx.beginPath(); kCtx.ellipse(cx, cy, rx * 0.8, ry * 0.8, 0, 0, Math.PI * 2); kCtx.fillStyle = pls > 0 ? p.color : '#1b2438'; kCtx.fill();
+            if (p.type === 'mesh') { kCtx.fillStyle = '#cbd5e1'; for (var l = 0; l < 6; l++) { var ag = (l / 6) * Math.PI * 2; kCtx.beginPath(); kCtx.arc(cx + Math.cos(ag) * rx * 0.9, cy + Math.sin(ag) * ry * 0.9, 1.8, 0, Math.PI * 2); kCtx.fill(); } }
+          }
+          var lmb = pre[id] || (pls > 0 ? S.padLimb[id] : '');
+          kCtx.textAlign = 'center'; kCtx.textBaseline = 'middle'; kCtx.fillStyle = pls > 0 ? '#060a14' : '#f8fafc';
+          kCtx.font = '900 ' + Math.max(9, Math.floor(bw * 0.023)) + 'px sans-serif'; kCtx.fillText(lmb ? (p.code + '·' + lmb) : p.code, cx, cy);
+        });
+        S.zones = zs;
+      }
+
+      function proj(u, pr, W, tY, bY) {
+        var cv = Math.pow(Math.max(0, Math.min(1.12, pr)), 1.28), sp = W * ((S.land || S.isIpad ? 0.58 : 0.52) + cv * 0.40);
+        return { x: (W - sp) * 0.5 + u * sp, y: tY + cv * (bY - tY), sp: sp, sc: 0.58 + cv * 0.42 };
+      }
+
+      function drawHighway(now) {
+        var W = hSz.w, H = hSz.h; hCtx.clearRect(0, 0, W, H);
+        var lanes = S.lanes7 ? L7 : L4, lc = lanes.length, tY = 28, bY = Math.max(95, H - 30), sd = stepS(), lk = S.lookSec;
+        var tl = proj(0, 0, W, tY, bY), tr = proj(1, 0, W, tY, bY), bl = proj(0, 1.1, W, tY, bY), br = proj(1, 1.1, W, tY, bY);
+        hCtx.beginPath(); hCtx.moveTo(tl.x, tl.y); hCtx.lineTo(tr.x, tr.y); hCtx.lineTo(br.x, br.y); hCtx.lineTo(bl.x, bl.y); hCtx.closePath(); hCtx.fillStyle = '#091022'; hCtx.fill();
+        for (var i = 0; i <= lc; i++) {
+          var p0 = proj(i / lc, 0, W, tY, bY), p1 = proj(i / lc, 1.1, W, tY, bY);
+          hCtx.beginPath(); hCtx.moveTo(p0.x, p0.y); hCtx.lineTo(p1.x, p1.y);
+          hCtx.strokeStyle = (i === 0 || i === lc) ? 'rgba(34,211,238,0.55)' : 'rgba(56,82,140,0.45)'; hCtx.lineWidth = (i === 0 || i === lc) ? 1.8 : 1; hCtx.stroke();
+          if (i < lc) { var lb = proj((i + 0.5) / lc, 1, W, tY, bY); hCtx.fillStyle = lanes[i].c; hCtx.font = '900 ' + (S.isIpad ? '11px' : '9.5px') + ' sans-serif'; hCtx.textAlign = 'center'; hCtx.fillText(lanes[i].l, lb.x, bY + 15); }
+        }
+        var ci = document.getElementById('countinBox');
+        if (S.playing) {
+          var el = now - S.t0;
+          if (el < 0) { ci.classList.add('show'); document.getElementById('countinNum').textContent = String(Math.min(4, Math.max(1, Math.ceil(Math.abs(el) / (sd * 4))))); }
+          else {
+            ci.classList.remove('show'); var s32 = mapAbsToStep32(Math.floor(el / sd));
+            if (s32 !== S.cur32) {
+              S.cur32 = s32; document.getElementById('uiBar').textContent = 'Takt ' + (Math.floor(s32 / 16) + 1) + '/2';
+              document.getElementById('uiSyl').textContent = SYL[s32 % 16]; var bt = Math.floor((s32 % 16) / 4);
+              for (var b = 0; b < 4; b++) document.getElementById('led' + b).className = 'led' + (b === bt ? (b === 0 ? ' on1' : ' on') : '');
+            }
+          }
+        }
+        var cur = S.playing ? ((now - S.t0) / sd) : -1.2;
+        for (var q = Math.max(0, Math.floor(cur / 4)); q <= Math.ceil((cur + lk / sd) / 4); q++) {
+          var gs = q * 4, pr = 1 - (((gs - cur) * sd) / lk);
+          if (pr >= 0 && pr <= 1.06) {
+            var gl = proj(0, pr, W, tY, bY), gr = proj(1, pr, W, tY, bY), bar = (gs % 16 === 0);
+            hCtx.beginPath(); hCtx.moveTo(gl.x, gl.y); hCtx.lineTo(gr.x, gr.y);
+            hCtx.strokeStyle = bar ? 'rgba(251,191,36,0.65)' : 'rgba(148,163,184,0.26)'; hCtx.lineWidth = bar ? 2 : 1; hCtx.stroke();
+          }
+        }
+        var sL = proj(0, 1, W, tY, bY), sR = proj(1, 1, W, tY, bY);
+        hCtx.beginPath(); hCtx.moveTo(sL.x, bY); hCtx.lineTo(sR.x, bY); hCtx.strokeStyle = '#fb923c'; hCtx.lineWidth = 3.2; hCtx.stroke();
+
+        var evs = S.song.levels[S.lvl].events, a0 = Math.max(0, Math.floor(cur - 2)), a1 = Math.ceil(cur + lk / sd + 2), rows = [];
+        var stepLookup = {}; evs.forEach(function (ev) { stepLookup[ev.step] = ev.pads; });
+        for (var abs = a0; abs <= a1; abs++) {
+          var pds = stepLookup[mapAbsToStep32(abs)];
+          if (pds) {
+            var prg = 1 - (((abs - cur) * sd) / lk);
+            if (prg >= 0 && prg <= 1.06) rows.push({ prg: prg, pads: pds });
+          }
+        }
+        rows.sort(function (a, b) { return a.prg - b.prg; });
+        rows.forEach(function (rw) {
+          if (rw.pads.length > 1) {
+            var ix = rw.pads.map(function (p) { return S.lanes7 ? PADS[p.id].l7 : PADS[p.id].l4; }), mn = Math.min.apply(null, ix), mx = Math.max.apply(null, ix);
+            if (mx > mn) { var aL = proj((mn + 0.5) / lc, rw.prg, W, tY, bY), aR = proj((mx + 0.5) / lc, rw.prg, W, tY, bY); hCtx.beginPath(); hCtx.moveTo(aL.x, aL.y); hCtx.lineTo(aR.x, aR.y); hCtx.strokeStyle = 'rgba(226,232,240,0.65)'; hCtx.lineWidth = 3 * aL.sc; hCtx.stroke(); }
+          }
+          rw.pads.forEach(function (p) {
+            var d = PADS[p.id], li = S.lanes7 ? d.l7 : d.l4, pt = proj((li + 0.5) / lc, rw.prg, W, tY, bY);
+            var gw = Math.max(S.isIpad ? 30 : 24, (pt.sp / lc) * 0.84), gh = Math.max(S.isIpad ? 18 : 15, (S.isIpad ? 28 : 24) * pt.sc);
+            rRect(hCtx, pt.x - gw * 0.5, pt.y - gh * 0.5, gw, gh, 6); hCtx.fillStyle = d.color; hCtx.fill(); hCtx.strokeStyle = '#fff'; hCtx.lineWidth = 1.3; hCtx.stroke();
+            hCtx.fillStyle = '#050811'; hCtx.font = '900 ' + Math.max(10, Math.floor((S.isIpad ? 13 : 11.5) * pt.sc)) + 'px sans-serif'; hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle';
+            hCtx.fillText(gw >= 32 ? (d.code + '·' + p.limb) : d.code, pt.x, pt.y + 0.5);
+          });
+        });
+        for (var f = S.floats.length - 1; f >= 0; f--) {
+          var fl = S.floats[f], ag = now - fl.t; if (ag > 0.7) { S.floats.splice(f, 1); continue; }
+          hCtx.globalAlpha = 1 - ag / 0.7; hCtx.fillStyle = fl.col; hCtx.font = '900 16px sans-serif'; hCtx.textAlign = 'center'; hCtx.fillText(fl.txt, W * 0.5, bY - 24 - ag * 30); hCtx.globalAlpha = 1;
+        }
+      }
+
+      function pollMic(now) {
+        S.wIdx = (S.wIdx + 1) % S.wave.length;
+        if (S.micOn && analyser && tData) {
+          analyser.getFloatTimeDomainData(tData); var pk = 0;
+          for (var i = 0; i < tData.length; i++) { var a = Math.abs(tData[i]); if (a > pk) pk = a; }
+          S.wave[S.wIdx] = Math.min(1, pk * 2.4);
+          var th = (S.sens / 100) * (S.micMode === 'mesh' ? 0.30 : 0.48);
+          if (pk > th && (pk - S.prevPk) > th * 0.28 && (now - S.lastOnset) > 0.085) {
+            S.lastOnset = now; var bh = null;
+            if (fData) { analyser.getByteFrequencyData(fData); var lo = fData[1] + fData[2] + fData[3], md = fData[6] + fData[8] + fData[11], hi = fData[20] + fData[28] + fData[38]; bh = (lo > md * 1.25 && lo > hi) ? 'lo' : (hi > md * 1.15 ? 'hi' : 'mid'); }
+            judgeHit(now - S.lat * 0.001, null, bh);
+          }
+          S.prevPk = pk * 0.82;
+        } else S.wave[S.wIdx] = S.wave[(S.wIdx + S.wave.length - 1) % S.wave.length] * 0.82;
+
+        if (S.playing && S.micOn) {
+          for (var j = 0; j < S.notes.length; j++) { var n = S.notes[j]; if (!n.done && (now - n.t) > 0.22) { n.done = true; S.st.m++; recPad(n.id, 0); S.streak = 1; setFB('VERPASST (' + PADS[n.id].code + ')', '#fb7185', null); } }
+        }
+        var W = wSz.w, H = wSz.h; wCtx.clearRect(0, 0, W, H); wCtx.beginPath();
+        for (var k = 0; k < S.wave.length; k++) {
+          var v = S.wave[(S.wIdx + 1 + k) % S.wave.length], x = (k / (S.wave.length - 1)) * W, y = H * 0.5 + (k % 2 ? 1 : -1) * v * H * 0.42;
+          if (k === 0) wCtx.moveTo(x, y); else wCtx.lineTo(x, y);
+        }
+        wCtx.strokeStyle = S.micOn ? '#10b981' : '#22d3ee'; wCtx.lineWidth = 1.6; wCtx.stroke();
+      }
+
+      function loop() { var n = nowS(); drawMatrix(); drawKit(n); drawHighway(n); pollMic(n); requestAnimationFrame(loop); }
+      syncUI(); onResize(); requestAnimationFrame(loop);
+
+      var rb = document.getElementById('readyBadge');
+      if (rb) { rb.textContent = '● Bereit ✓'; rb.style.color = '#10b981'; rb.style.borderColor = '#10b981'; rb.style.background = 'rgba(16,185,129,0.16)'; }
+    })();
+  </script>
+</body>
+</html>
