@@ -19,6 +19,7 @@
         if (actions[act]) { try { actions[act](btn, e); } catch (err) { toast('Hinweis: ' + err.message); } }
       }
       document.addEventListener('touchstart', function (e) {
+        initAudio(); // Audio-Context frueh im Gesture entsperren (iOS Autoplay-Policy)
         if (e.touches && e.touches.length === 1) touchPt = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }, { passive: true });
       document.addEventListener('touchend', function (e) {
@@ -218,7 +219,14 @@
         lastOnset: 0, prevPk: 0, wave: new Float32Array(64), wIdx: 0,
         score: 0, streak: 1, st: {p:0,g:0,o:0,m:0}, padSt: {}, apiKey: lsGet('dc_key', '')
       };
-      function nowS() { return actx ? actx.currentTime + audioBase : performance.now() * 0.001; }
+      function nowS() {
+        // Audio-Clock nur nutzen, solange der Context wirklich laeuft (iOS: sonst currentTime = 0 eingefroren)
+        if (actx && actx.state === 'running') {
+          audioBase = performance.now() * 0.001 - actx.currentTime;
+          return actx.currentTime + audioBase;
+        }
+        return performance.now() * 0.001;
+      }
       function stepS() { return (60 / Math.max(40, S.bpm)) / 4; }
       function mapAbsToStep32(abs) {
         if (S.loopMode === 1) return abs % 16;
