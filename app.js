@@ -485,8 +485,8 @@
           var css = await (await fetch('style.css')).text();
           var js = await (await fetch('app.js')).text();
           var html = document.documentElement.outerHTML
-            .replace('<link rel="stylesheet" href="style.css" />', '<style>\n' + css + '\n  </style>')
-            .replace('<script src="app.js"></script>', '<script>\n' + js + '\n  </script>');
+            .replace(/<link rel="stylesheet" href="style\.css[^"]*"\s*\/>/, '<style>\n' + css + '\n  </style>')
+            .replace(/<script src="app\.js[^"]*"><\/script>/, '<script>\n' + js + '\n  </script>');
           var a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob(['<!DOCTYPE html>\n' + html], { type:'text/html;charset=utf-8' }));
           a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ index.html (Single-File) gespeichert!');
