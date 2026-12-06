@@ -170,6 +170,38 @@
             { tip:'Ian Paices Kick-Synkope: Fuß auf „1“, „2+“ und „3+“ – auf 3 selbst kein Kick!', events:parseSteps('kk:0,6,10,16,22,26|sn:'+SN24+':L') },
             { tip:'Haupt-Groove: Durchlaufende Achtel-Hi-Hat über der Kick-Synkope 1, 2+, 3+.', events:parseSteps('hh:'+E+':R|kk:0,6,10,16,22,26|sn:'+SN24+':L') },
             { tip:'114 BPM mit Crash-Start und Sechzehntel-Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:2,4,6,8,10,12,14,16,18,20,22,24,26:R|kk:0,6,10,16,22,26|sn:4,12,20:L|t1:28,29:L|t2:30:R|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'Heathens', artist:'Twenty One Pilots', bpm:90,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:90, notes:['Original-Tempo 90 BPM (statt Double-Time 180 BPM) – entspannter Josh-Dun-Groove.','Kick-Synkope auf 1, 2+, 3, 4+ (Stufe 3/4), Snare strikt auf 2 & 4, durchlaufende Achtel-Hi-Hat.'] },
+          levels:[
+            { tip:'Entspannte Achtel auf der Hi-Hat – im 90-BPM-Pocket bleiben!', events:parseSteps('hh:'+E+':R') },
+            { tip:'Kick auf 1 & 3, Snare auf 2 & 4 – das Fundament des Beats.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Josh-Dun-Groove: Kick zusätzlich auf 2+ und 4+ (synkopiert), Hi-Hat läuft durch.', events:parseSteps('hh:'+E+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
+            { tip:'Stufe 4 mit Crash auf Takt 1 und Kick-Doppelschlag auf 4+ in Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30,31|sn:'+SN24+':L|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'Drum Show', artist:'Twenty One Pilots', bpm:164,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:164, notes:['Original-Tempo 164 BPM – treibender 2025er-Rock-Beat von Josh Dun.','Ride-Becken statt Hi-Hat (Stufe 1/3/4), Kick auf 1 & 3 plus 3+ in Stufe 3/4, Snare auf 2 & 4.'] },
+          levels:[
+            { tip:'Treibende Achtel auf dem Ride-Becken rechts – volles Handgelenk bei 164 BPM!', events:parseSteps('rd:'+E+':R') },
+            { tip:'Kick auf 1 & 3, Snare auf 2 & 4 – der treibende Backbone.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Rock-Groove: Ride durchgehend + Kick auf 1, 3, 3+ und Snare auf 2 & 4.', events:parseSteps('rd:'+E+':R|kk:0,8,10,16,24,26|sn:'+SN24+':L') },
+            { tip:'164 BPM mit Crash auf Takt 1 und Sechzehntel-Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|rd:'+E_NO0+':R|kk:0,8,10,16,24,26|sn:'+SN24+':L|t1:28,29:L|t2:30:R|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'Junge', artist:'Die Ärzte', bpm:105,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:105, notes:['Original-Tempo ca. 105 BPM (Punk-Puls, Double-Time 210 nicht nötig).','Klassischer Punk-Beat: Kick auf 1, 2+, 3, 4+ (alle „und“-Positionen), Snare auf 2 & 4, Achtel-Hi-Hat.'] },
+          levels:[
+            { tip:'Punk-Grundlage: Achtelnoten auf der Hi-Hat – gleichmäßig und driving!', events:parseSteps('hh:'+E+':R') },
+            { tip:'Punk-Kick: Fuß auf 1, 2+, 3 und 4+ – durchgehende Bewegung, Snare auf 2 & 4.', events:parseSteps('kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
+            { tip:'Voller Punk-Beat: Hi-Hat-Achtel + Kick auf allen „1, 2+, 3, 4+“ + Snare 2 & 4.', events:parseSteps('hh:'+E+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
+            { tip:'105 BPM mit Crash auf Takt 1 und Tom-Abstieg (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'Monsterparty', artist:'Die Ärzte', bpm:150,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:150, notes:['Party-Punk bei 150 BPM – geradliniger Achtel-Beat.','Kick auf 1, 2+ und 3 in Takt 1 bzw. 1, 2+, 3, 3+ in Takt 2 (synkopiert), Snare auf 2 & 4, Hi-Hat-Achtel.'] },
+          levels:[
+            { tip:'Achtel-Hi-Hat bei 150 BPM – nicht hetzen, locker bleiben!', events:parseSteps('hh:'+E+':R') },
+            { tip:'Kick auf 1, 3 und Snare auf 2 & 4 – solider Party-Backbeat.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Monsterparty-Groove: Hi-Hat + Kick auf 1, 2+, 3 (Takt 1) bzw. 1, 2+, 3, 3+ (Takt 2).', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24,26|sn:'+SN24+':L') },
+            { tip:'150 BPM mit Crash auf Takt 1 und Snare-Akzent auf 4+ in Takt 2 + Tom-Fill!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,26|sn:4,12,20,28,30:L|t1:30:L|t3:31:R') }
           ] })
       ];
 
