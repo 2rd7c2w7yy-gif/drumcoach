@@ -455,8 +455,8 @@
                 }
               }
               if (S.accomp) { // alle anderen Instrumente als Begleitung, immer Level 4 (nicht bewerten)
-                for (i = 0; i < drumEvsAccomp.length; i++) { if (drumEvsAccomp[i].step === s32) drumEvsAccomp[i].pads.forEach(function (p) { playDrum(p.id, ht, 0.55); }); }
-                if (S.instrument === 'guitar') { for (i = 0; i < bassEvsAccomp.length; i++) { if (bassEvsAccomp[i].step === s32) playBass(bassEvsAccomp[i].note, bassEvsAccomp[i].semi, ht, 0.6); } }
+                for (i = 0; i < drumEvsAccomp.length; i++) { if (drumEvsAccomp[i].step === s32) drumEvsAccomp[i].pads.forEach(function (p) { playDrum(p.id, ht, 0.75); }); }
+                if (S.instrument === 'guitar') { for (i = 0; i < bassEvsAccomp.length; i++) { if (bassEvsAccomp[i].step === s32) playBass(bassEvsAccomp[i].note, bassEvsAccomp[i].semi, ht, 0.75); } }
               }
             } else {
               for (i = 0; i < drumEvs.length; i++) {
@@ -469,8 +469,8 @@
                 }
               }
               if (S.accomp) { // Bass + Gitarre als Begleitung, immer Level 4 (nicht bewerten)
-                for (i = 0; i < bassEvsAccomp.length; i++) { if (bassEvsAccomp[i].step === s32) playBass(bassEvsAccomp[i].note, bassEvsAccomp[i].semi, ht, 0.6); }
-                for (i = 0; i < guitarEvsAccomp.length; i++) { if (guitarEvsAccomp[i].step === s32) playGuitar(guitarEvsAccomp[i].note, guitarEvsAccomp[i].semi, ht, 0.5); }
+                for (i = 0; i < bassEvsAccomp.length; i++) { if (bassEvsAccomp[i].step === s32) playBass(bassEvsAccomp[i].note, bassEvsAccomp[i].semi, ht, 0.75); }
+                for (i = 0; i < guitarEvsAccomp.length; i++) { if (guitarEvsAccomp[i].step === s32) playGuitar(guitarEvsAccomp[i].note, guitarEvsAccomp[i].semi, ht, 0.75); }
               }
             }
           }
