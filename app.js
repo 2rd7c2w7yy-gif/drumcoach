@@ -214,8 +214,8 @@
       ];
 
       /* 3. STATE, DEVICE VIEW ENGINE (iPhone vs iPad Studio), AUDIO & SCHEDULER */
-      // Level-Struktur auf 3 reduzieren: alt L1 (Puls) entfaellt, alt L2->L1, alt L3->L2.
-      // Alt L4 -> neu L3, dabei Fills/Akzente am Taktende (Step >= 28) entfernt, damit der Sprung L2->L3 weicher wird.
+      // Level-Struktur: 4 Stufen mit gleichmaessiger Steigerung.
+      // L1 = alt L2 (Kick & Snare = 2 Klaenge), L2 = alt L3 (Groove), L3 = alt L4 ohne Fills (Step >= 28), L4 = alt L4 voll (mit Fills).
       PRESETS.forEach(function (song) {
         var old = song.levels;
         song.levels = [
@@ -223,7 +223,8 @@
           old[2],
           { tip: old[3].tip, events: old[3].events
               .filter(function (ev) { return ev.step < 28; })
-              .map(function (ev) { return { step: ev.step, pads: ev.pads.map(function (p) { return { id: p.id, limb: p.limb }; }) }; }) }
+              .map(function (ev) { return { step: ev.step, pads: ev.pads.map(function (p) { return { id: p.id, limb: p.limb }; }) }; }) },
+          old[3]
         ];
       });
 
@@ -241,10 +242,17 @@
         song.bassLevels = song.levels.map(function (lv, li) {
           var steps = {};
           lv.events.forEach(function (ev) { ev.pads.forEach(function (p) { if (p.id === 'kick') steps[ev.step] = true; }); });
-          if (li === 1) { for (var s = 0; s < 32; s += 4) steps[s] = true; }
-          if (li === 2) { for (var s2 = 0; s2 < 32; s2 += 2) steps[s2] = true; }
-          var evs = Object.keys(steps).map(Number).sort(function (a, b) { return a - b; }).map(function (s) {
-            return { step: s, note: root, oct: (li === 2 && s % 16 === 0) ? 12 : 0 };
+          if (li === 0) { for (var q = 0; q < 32; q += 4) steps[q] = true; }        // L1: Viertel (2 Toene: Grundton + Quinte)
+          if (li === 1) { for (var k = 0; k < 32; k += 4) steps[k] = true; }        // L2: Viertel + Kick-Synkopen
+          if (li >= 2) { for (var e2 = 0; e2 < 32; e2 += 2) steps[e2] = true; }     // L3/L4: Achtel
+          if (li === 3) { for (var f = 28; f < 32; f++) steps[f] = true; }          // L4: Sechzehntel-Fill in Takt 2
+          var evs = Object.keys(steps).map(Number).sort(function (a, b) { return a - b; }).map(function (s, idx) {
+            var semi = 0;
+            if (li === 0) semi = (Math.floor(s / 4) % 2 === 1) ? 7 : 0;            // L1: Grundton/Quinte im Wechsel
+            else if (li === 1) semi = (idx % 2 === 1) ? 7 : 0;                     // L2: Grundton/Quinte
+            else if (s % 16 === 0) semi = 12;                                      // L3/L4: Oktave auf Taktbeginn
+            else if (li >= 2 && idx % 2 === 1) semi = 7;                           // L3/L4: Quinte dazwischen
+            return { step: s, note: root, semi: semi };
           });
           return { tip: lv.tip, events: evs };
         });
@@ -327,11 +335,11 @@
         } catch (e) {}
       }
 
-      function playBass(note, oct, when, boost) {
+      function playBass(note, semi, when, boost) {
         var c = initAudio(); if (!c || S.vol <= 0.01) return;
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
         try {
-          var f = noteFreq(note) * Math.pow(2, (oct || 0) / 12);
+          var f = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
           var o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
           o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t);
           fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t); fl.frequency.exponentialRampToValueAtTime(300, t + 0.28);
@@ -375,7 +383,7 @@
               for (i = 0; i < bassEvs.length; i++) {
                 ev = bassEvs[i];
                 if (ev.step === s32) {
-                  playBass(ev.note, ev.oct, ht, 1);
+                  playBass(ev.note, ev.semi, ht, 1);
                   regNote(abs, 'bass', ht);
                   (function (e) { setTimeout(function () { if (S.playing) { S.padHit['bass'] = nowS(); S.wave[S.wIdx] = 0.65; } }, Math.max(0, (ht - now) * 1000)); })(ev);
                 }
@@ -394,7 +402,7 @@
                 }
               }
               if (S.accomp) { // E-Bass als Begleitung (nicht bewerten)
-                for (i = 0; i < bassEvs.length; i++) { if (bassEvs[i].step === s32) playBass(bassEvs[i].note, bassEvs[i].oct, ht, 0.6); }
+                for (i = 0; i < bassEvs.length; i++) { if (bassEvs[i].step === s32) playBass(bassEvs[i].note, bassEvs[i].semi, ht, 0.6); }
               }
             }
           }
@@ -516,7 +524,7 @@
         else { S.notes = []; S.nMap = {}; S.playing = true; S.t0 = nowS() + 0.05 + 16 * stepS(); S.nextStep = -16; scheduleTick(); }
         syncUI();
       };
-      actions['set-level'] = function (b) { saveProgress(); S.lvl = Number(b.dataset.level) || 0; setBpmSmooth(S.song.bpm * [0.7, 0.85, 1][S.lvl]); S.notes = []; S.nMap = {}; toast(S.song.levels[S.lvl].tip); };
+      actions['set-level'] = function (b) { saveProgress(); S.lvl = Number(b.dataset.level) || 0; setBpmSmooth(S.song.bpm * [0.6, 0.75, 0.88, 1][S.lvl]); S.notes = []; S.nMap = {}; toast(S.song.levels[S.lvl].tip); };
       actions['set-speed'] = function (b) { setBpmSmooth(S.song.bpm * Number(b.dataset.speed)); };
       actions['bpm-delta'] = function (b) { setBpmSmooth(S.bpm + Number(b.dataset.delta)); };
       actions['cycle-loop'] = function () { S.loopMode = (S.loopMode + 1) % 3; S.notes = []; S.nMap = {}; syncUI(); toast(['Loop: Takt 1 + 2', 'Fokus: Nur Takt 1', 'Fokus: Nur Takt 2'][S.loopMode]); };
@@ -669,11 +677,11 @@
         if (hit) { S.song = hit; S.lvl = 0; setBpmSmooth(hit.bpm * 0.75); document.getElementById('modal-songs').classList.remove('open'); toast('✓ Studio-Preset geladen!'); return; }
         var st = document.getElementById('aiStatus'); st.style.display = 'block';
         st.textContent = '1/2 KI-Transkription (32-Step Groove) läuft...';
-        var schema = 'Schema: {"title":string,"artist":string,"bpm":number,"corrections":[string],"levels":[{"tip":string,"events":[{"step":0..31,"pads":[{"id":"hihat|crash|snare|tom1|kick|tom2|tom3|ride","limb":"R|L|F"}]}]}]} (3 levels).';
+        var schema = 'Schema: {"title":string,"artist":string,"bpm":number,"corrections":[string],"levels":[{"tip":string,"events":[{"step":0..31,"pads":[{"id":"hihat|crash|snare|tom1|kick|tom2|tom3|ride","limb":"R|L|F"}]}]}]} (4 levels).';
         var draft = await askGemini('Du bist Drum-Transkribierer für ein Alesis 8-Pad E-Drum-Set. ' + schema, 'Transkribiere 2 Takte (0..31): "' + ti + '" von "' + ar + '".');
         st.textContent = '2/2 Kritische Musikologen-Zweitprüfung (BPM, Synkopen, 2-Hände-Regel)...';
         var ver = draft ? await askGemini('Du bist strenger Schlagzeug-Prüfer. Korrigiere Half-/Double-Time-BPM, falsche Standard-Hi-Hats und garantiere max. 2 Hände gleichzeitig! ' + schema, 'Prüfe kritisch: ' + JSON.stringify(draft)) : null;
-        var out = (ver && Array.isArray(ver.levels) && ver.levels.length === 3) ? validateAndAuditSong({
+        var out = (ver && Array.isArray(ver.levels) && ver.levels.length === 4) ? validateAndAuditSong({
           title: ver.title || ti, artist: ver.artist || ar, bpm: ver.bpm, levels: ver.levels,
           audit: { status:'2-Stufen KI-Geprüft ✓', origBpm: draft.bpm || ver.bpm, notes: ver.corrections || ['Zweitprüfung & 2-Hände-Check erfolgreich.'] }
         }) : validateAndAuditSong({
@@ -682,7 +690,8 @@
           levels:[
             { tip:'Stufe 1: Kick auf 1, 2+, 3 und Snare auf 2 & 4.', events:parseSteps('kk:0,6,8,16,22,24|sn:'+SN24+':L') },
             { tip:'Stufe 2: Kompletter Groove mit Hi-Hat, Kick & Snare.', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L') },
-            { tip:'Stufe 3: Mit Crash auf 1 und Groove ohne Fill.', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L') }
+            { tip:'Stufe 3: Mit Crash auf 1 und Groove ohne Fill.', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L') },
+            { tip:'Stufe 4: Mit Crash auf 1 und Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
           ]
         });
         st.style.display = 'none'; saveProgress(); S.song = out; S.lvl = 0; S.loopMode = 0; setBpmSmooth(out.bpm * 0.75);
@@ -751,7 +760,7 @@
         S.previewStep = stp; initAudio();
         if (S.instrument === 'bass') {
           var bevs = (S.song.bassLevels[S.lvl] || { events: [] }).events, bhit = false;
-          bevs.forEach(function (ev) { if (ev.step === stp) { playBass(ev.note, ev.oct, nowS(), 1.05); S.padHit['bass'] = nowS(); bhit = true; } });
+          bevs.forEach(function (ev) { if (ev.step === stp) { playBass(ev.note, ev.semi, nowS(), 1.05); S.padHit['bass'] = nowS(); bhit = true; } });
           if (!bhit) playClick(nowS(), stp % 4 === 0);
           return;
         }
@@ -843,7 +852,7 @@
             rRect(mCtx, cx2 - bw2 * 0.5, ry2 - bh2 * 0.5, bw2, bh2, 3.5);
             mCtx.fillStyle = PADS.bass.color; mCtx.fill();
             if (st2 === activeCol) { mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 1.5; mCtx.stroke(); }
-            if (cw >= 14) { mCtx.fillStyle = '#050811'; mCtx.font = '900 8.5px sans-serif'; mCtx.fillText(bevs[e2].note + (bevs[e2].oct ? '+8' : ''), cx2, ry2 + 0.5); }
+            if (cw >= 14) { mCtx.fillStyle = '#050811'; mCtx.font = '900 8.5px sans-serif'; mCtx.fillText(bevs[e2].note + (bevs[e2].semi === 12 ? '+8' : bevs[e2].semi === 7 ? '+5' : ''), cx2, ry2 + 0.5); }
           }
           return;
         }
@@ -987,7 +996,7 @@
         var stepLookup = {}; evs.forEach(function (ev) { stepLookup[ev.step] = ev.pads; });
         if (bassMode) {
           var bevs = (S.song.bassLevels[S.lvl] || { events: [] }).events;
-          bevs.forEach(function (ev) { stepLookup[ev.step] = [{ id: 'bass', limb: '', note: ev.note, oct: ev.oct }]; });
+          bevs.forEach(function (ev) { stepLookup[ev.step] = [{ id: 'bass', limb: '', note: ev.note, semi: ev.semi }]; });
         }
         for (var abs = a0; abs <= a1; abs++) {
           var pds = stepLookup[mapAbsToStep32(abs)];
@@ -1007,7 +1016,7 @@
             var gw = Math.max(S.isIpad ? 30 : 24, (pt.sp / lc) * 0.84), gh = Math.max(S.isIpad ? 18 : 15, (S.isIpad ? 28 : 24) * pt.sc);
             rRect(hCtx, pt.x - gw * 0.5, pt.y - gh * 0.5, gw, gh, 6); hCtx.fillStyle = d.color; hCtx.fill(); hCtx.strokeStyle = '#fff'; hCtx.lineWidth = 1.3; hCtx.stroke();
             hCtx.fillStyle = '#050811'; hCtx.font = '900 ' + Math.max(10, Math.floor((S.isIpad ? 13 : 11.5) * pt.sc)) + 'px sans-serif'; hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle';
-            hCtx.fillText(gw >= 32 ? (bassMode && p.note ? p.note + (p.oct ? '+8' : '') : (d.code + '·' + p.limb)) : (bassMode && p.note ? p.note : d.code), pt.x, pt.y + 0.5);
+            hCtx.fillText(gw >= 32 ? (bassMode && p.note ? p.note + (p.semi === 12 ? '+8' : p.semi === 7 ? '+5' : '') : (d.code + '·' + p.limb)) : (bassMode && p.note ? p.note : d.code), pt.x, pt.y + 0.5);
           });
         });
         for (var f = S.floats.length - 1; f >= 0; f--) {
