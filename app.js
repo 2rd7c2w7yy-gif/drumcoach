@@ -292,6 +292,30 @@
         return abs % 32;
       }
 
+      /* Echte Samples (Open Source Drumkit, CC0) — werden asynchron geladen, bis dahin Synth-Fallback */
+      var SAMPLES = { kick:'samples/kick.wav', snare:'samples/snare.wav', hihat:'samples/hihat.wav', crash:'samples/crash.wav', ride:'samples/ride.wav', tom1:'samples/tom1.wav', tom2:'samples/tom2.wav', tom3:'samples/tom3.wav', bass:'samples/bass.wav', guitar:'samples/guitar.wav' };
+      var SAMPLE_BASE = { bass: 41.2, guitar: 82.41 }; // E1 / E2 als Sample-Referenz
+      var sBufs = {};
+      function loadSamples(c) {
+        Object.keys(SAMPLES).forEach(function (id) {
+          if (sBufs[id] || sBufs[id + '_err']) return;
+          fetch(SAMPLES[id]).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+            .then(function (ab) { return c.decodeAudioData(ab); })
+            .then(function (buf) { sBufs[id] = buf; })
+            .catch(function () { sBufs[id + '_err'] = true; });
+        });
+      }
+      function playSample(id, when, boost, rate) {
+        var c = initAudio(); if (!c || !sBufs[id] || S.vol <= 0.01) return false;
+        var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
+        try {
+          var bs = c.createBufferSource(); bs.buffer = sBufs[id]; if (rate) bs.playbackRate.value = rate;
+          var bg = c.createGain(); bg.gain.setValueAtTime(v, t); bg.gain.exponentialRampToValueAtTime(0.001, t + sBufs[id].duration);
+          bs.connect(bg); bg.connect(c.destination); bs.start(t); bs.stop(t + sBufs[id].duration + 0.05);
+          return true;
+        } catch (e) { return false; }
+      }
+
       function initAudio() {
         try {
           if (!actx) { var C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
@@ -301,12 +325,14 @@
             nBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.35), actx.sampleRate);
             var d = nBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
           }
+          if (actx) loadSamples(actx);
           return actx;
         } catch (e) { return null; }
       }
 
       function playDrum(id, when, boost) {
         var c = initAudio(); if (!c || S.vol <= 0.01) return;
+        if (playSample(id, when, boost)) return; // echtes Sample, sonst Synth-Fallback
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
         // Hilfsfunktionen fuer realistischere Synthese
         function noiseBurst(t0, dur, filtType, freq, q, peak) {
@@ -360,6 +386,8 @@
 
       function playBass(note, semi, when, boost) {
         var c = initAudio(); if (!c || S.vol <= 0.01) return;
+        var fb = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
+        if (playSample('bass', when, boost, fb / SAMPLE_BASE.bass)) return;
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
         try {
           var f = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
@@ -383,9 +411,11 @@
       var distCurve = null;
       function playGuitar(note, semi, when, boost) {
         var c = initAudio(); if (!c || S.vol <= 0.01) return;
+        var fg = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
+        if (playSample('guitar', when, boost, fg / SAMPLE_BASE.guitar)) return;
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
         try {
-          var f = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
+          var f = fg;
           if (!distCurve) { distCurve = new Float32Array(256); for (var i = 0; i < 256; i++) { var x = i / 127.5 - 1; distCurve[i] = Math.tanh(3.2 * x); } }
           var ws = c.createWaveShaper(); ws.curve = distCurve; ws.oversample = '2x'; // Verzerrung wie ein Amp
           var fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 3800;
