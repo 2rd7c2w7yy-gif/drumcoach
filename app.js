@@ -124,7 +124,7 @@
 
       var Q = '0,4,8,12,16,20,24,28', E = '0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30', E_NO0 = '2,4,6,8,10,12,14,16,18,20,22,24,26,28,30', SN24 = '4,12,20,28';
       var PRESETS = [
-        validateAndAuditSong({ title:'Seven Nation Army', artist:'The White Stripes', bpm:124,
+        validateAndAuditSong({ title:'Seven Nation Army', diff:0, artist:'The White Stripes', bpm:124,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:124, notes:['Original Meg-White-Groove: KEINE Achtel-Hi-Hat! Viertel liegen auf Standtom (Tom 3) + Kick.','Stufe 3 ergänzt Snare auf 2 & 4; Stufe 4 öffnet Takt 1 mit Crash (2-Hände-sauber) + Takt-2-Aufbau.'] },
           levels:[
             { tip:'Keine Hi-Hat! Spiele ruhige Viertel mit rechts (R) auf dem Standtom (Tom 3).', events:parseSteps('t3:'+Q+':R') },
@@ -132,7 +132,7 @@
             { tip:'Chorus-Groove: Kick + Standtom laufen durch, auf 2 & 4 kommt links die Snare dazu!', events:parseSteps('kk:'+Q+'|t3:'+Q+':R|sn:'+SN24+':L') },
             { tip:'Studio-Phrase (124 BPM): Crash auf Takt 1 „1“ und Achtel-Aufbau am Ende von Takt 2!', events:parseSteps('cr:0:R|t3:4,8,12,16,20,24,28,30:R|kk:'+Q+'|sn:4,12,20,28,30:L') }
           ] }),
-        validateAndAuditSong({ title:'We Will Rock You', artist:'Queen', bpm:81,
+        validateAndAuditSong({ title:'We Will Rock You', diff:0, artist:'Queen', bpm:81,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:81, notes:['Stomp-Stomp-Clap bei 81 BPM ohne Hi-Hat: Stampfer auf 1, 1+ und 3, 3+, Snare auf 2 & 4.','Strikte Pausen auf 2+ (Step 6) und 4+ (Step 14) exakt eingehalten.'] },
           levels:[
             { tip:'Nur der Fuß: Zwei Stampfer auf „1 +“ und „3 +“, auf 2 & 4 komplett Pause!', events:parseSteps('kk:0,2,8,10,16,18,24,26') },
@@ -140,7 +140,7 @@
             { tip:'Voller Stadion-Wumms: Doppelt die Stampfer rechts auf dem Standtom (Tom 3)!', events:parseSteps('kk:0,2,8,10,16,18,24,26|t3:0,2,8,10,16,18,24,26:R|sn:'+SN24+':L') },
             { tip:'81 BPM inkl. Tom-Steigerung & Roger Taylors Crash-Akzent auf Zählzeit 4 in Takt 2!', events:parseSteps('kk:0,2,8,10,16,18,24,26|t3:0,2,8,10,16,18:R|t1:24:L|t2:26:R|sn:'+SN24+':L|cr:28:R') }
           ] }),
-        validateAndAuditSong({ title:'Billie Jean', artist:'Michael Jackson', bpm:117,
+        validateAndAuditSong({ title:'Billie Jean', diff:1, artist:'Michael Jackson', bpm:117,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:120, notes:['Wahres Studio-Masterband-Tempo 117 BPM (statt gerundeter 120 BPM).','Ndugu Chanclers „Money Beat“: Achtel-Hi-Hat, Kick strikt auf 1 & 3, Snare auf 2 & 4.'] },
           levels:[
             { tip:'Gleichmäßige Achtelnoten mit rechts (R) auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
@@ -148,7 +148,7 @@
             { tip:'Der legendäre Billie-Jean-Groove: Hi-Hat + Kick (1,3) + Snare (2,4) präzise übereinander!', events:parseSteps('hh:'+E+':R|kk:0,8,16,24|sn:'+SN24+':L') },
             { tip:'Original 117 BPM mit sauberem Crash-Akzent auf Takt 1 Schlag 1.', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,8,16,24|sn:'+SN24+':L') }
           ] }),
-        validateAndAuditSong({ title:'Back in Black', artist:'AC/DC', bpm:92,
+        validateAndAuditSong({ title:'Back in Black', diff:1, artist:'AC/DC', bpm:92,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:92, notes:['Schweres Phil-Rudd-Pocket bei 92 BPM.', 'Stufe 4 enthält die echte AC/DC-Crash+Snare-Synkope auf „4+“ (Step 30) in Takt 2.'] },
           levels:[
             { tip:'Entspannte 92-BPM-Achtel auf der Hi-Hat – nicht nach vorne treiben!', events:parseSteps('hh:'+E+':R') },
@@ -156,7 +156,7 @@
             { tip:'Strophen-Groove: Achtel-Hi-Hat + Kick (1,3) + Snare (2,4).', events:parseSteps('hh:'+E+':R|kk:0,8,16,24|sn:'+SN24+':L') },
             { tip:'Original 92 BPM inkl. Crash auf 1 und Phil Rudds Akzent auf Takt 2 „4+“ (Step 30)!', events:parseSteps('cr:0,30:R|hh:2,4,6,8,10,12,14,16,18,20,22,24,26,28:R|kk:0,8,16,24|sn:4,12,20,28,30:L') }
           ] }),
-        validateAndAuditSong({ title:'Boulevard of Broken Dreams', artist:'Green Day', bpm:84,
+        validateAndAuditSong({ title:'Boulevard of Broken Dreams', diff:1, artist:'Green Day', bpm:84,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:168, notes:['Double-Time-Fehler (168 BPM) korrigiert auf echte 84 BPM.', 'Tré Cools synkopierte Kick-Figur: Takt 1 (1, 2+, 3) und Takt 2 (1, 2+, 3, 3+).'] },
           levels:[
             { tip:'Ruhige Achtel bei 84 BPM auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
@@ -164,7 +164,7 @@
             { tip:'Kompletter 2-Takt-Strophen-Groove mit synkopierter Bassdrum.', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24,26|sn:'+SN24+':L') },
             { tip:'Chorus auf dem Ride-Becken rechts oben + Tom-Fill am Ende von Takt 2!', events:parseSteps('cr:0:R|rd:2,4,6,8,10,12,14,16,18,20,22,24,26:R|kk:0,6,8,16,22,24,26|sn:4,12,20:L|t1:28:L|t2:30:R|t3:31:R') }
           ] }),
-        validateAndAuditSong({ title:'Smoke on the Water', artist:'Deep Purple', bpm:114,
+        validateAndAuditSong({ title:'Smoke on the Water', diff:1, artist:'Deep Purple', bpm:114,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:114, notes:['Authentischer Ian-Paice-Groove bei 114 BPM: Kick synkopiert auf 1, 2+, 3+ (Zählzeit 3 bleibt frei!).','Stufe 4 mit Sechzehntel-Tom-Abstieg (T1→T2→T3) am Ende von Takt 2.'] },
           levels:[
             { tip:'Lockere Achtel aus dem Handgelenk auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
@@ -172,7 +172,7 @@
             { tip:'Haupt-Groove: Durchlaufende Achtel-Hi-Hat über der Kick-Synkope 1, 2+, 3+.', events:parseSteps('hh:'+E+':R|kk:0,6,10,16,22,26|sn:'+SN24+':L') },
             { tip:'114 BPM mit Crash-Start und Sechzehntel-Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:2,4,6,8,10,12,14,16,18,20,22,24,26:R|kk:0,6,10,16,22,26|sn:4,12,20:L|t1:28,29:L|t2:30:R|t3:31:R') }
           ] }),
-        validateAndAuditSong({ title:'Heathens', artist:'Twenty One Pilots', bpm:90,
+        validateAndAuditSong({ title:'Heathens', diff:1, artist:'Twenty One Pilots', bpm:90,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:90, notes:['Original-Tempo 90 BPM (statt Double-Time 180 BPM) – entspannter Josh-Dun-Groove.','Kick-Synkope auf 1, 2+, 3, 4+ (Stufe 3/4), Snare strikt auf 2 & 4, durchlaufende Achtel-Hi-Hat.'] },
           levels:[
             { tip:'Entspannte Achtel auf der Hi-Hat – im 90-BPM-Pocket bleiben!', events:parseSteps('hh:'+E+':R') },
@@ -180,7 +180,7 @@
             { tip:'Josh-Dun-Groove: Kick zusätzlich auf 2+ und 4+ (synkopiert), Hi-Hat läuft durch.', events:parseSteps('hh:'+E+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
             { tip:'Stufe 4 mit Crash auf Takt 1 und Kick-Doppelschlag auf 4+ in Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30,31|sn:'+SN24+':L|t3:31:R') }
           ] }),
-        validateAndAuditSong({ title:'Drum Show', artist:'Twenty One Pilots', bpm:164,
+        validateAndAuditSong({ title:'Drum Show', diff:2, artist:'Twenty One Pilots', bpm:164,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:164, notes:['Original-Tempo 164 BPM – treibender 2025er-Rock-Beat von Josh Dun.','Ride-Becken statt Hi-Hat (Stufe 1/3/4), Kick auf 1 & 3 plus 3+ in Stufe 3/4, Snare auf 2 & 4.'] },
           levels:[
             { tip:'Treibende Achtel auf dem Ride-Becken rechts – volles Handgelenk bei 164 BPM!', events:parseSteps('rd:'+E+':R') },
@@ -188,7 +188,7 @@
             { tip:'Rock-Groove: Ride durchgehend + Kick auf 1, 3, 3+ und Snare auf 2 & 4.', events:parseSteps('rd:'+E+':R|kk:0,8,10,16,24,26|sn:'+SN24+':L') },
             { tip:'164 BPM mit Crash auf Takt 1 und Sechzehntel-Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|rd:'+E_NO0+':R|kk:0,8,10,16,24,26|sn:'+SN24+':L|t1:28,29:L|t2:30:R|t3:31:R') }
           ] }),
-        validateAndAuditSong({ title:'Junge', artist:'Die Ärzte', bpm:105,
+        validateAndAuditSong({ title:'Junge', diff:1, artist:'Die Ärzte', bpm:105,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:105, notes:['Original-Tempo ca. 105 BPM (Punk-Puls, Double-Time 210 nicht nötig).','Klassischer Punk-Beat: Kick auf 1, 2+, 3, 4+ (alle „und“-Positionen), Snare auf 2 & 4, Achtel-Hi-Hat.'] },
           levels:[
             { tip:'Punk-Grundlage: Achtelnoten auf der Hi-Hat – gleichmäßig und driving!', events:parseSteps('hh:'+E+':R') },
@@ -196,7 +196,7 @@
             { tip:'Voller Punk-Beat: Hi-Hat-Achtel + Kick auf allen „1, 2+, 3, 4+“ + Snare 2 & 4.', events:parseSteps('hh:'+E+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
             { tip:'105 BPM mit Crash auf Takt 1 und Tom-Abstieg (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
           ] }),
-        validateAndAuditSong({ title:'Monsterparty', artist:'Die Ärzte', bpm:150,
+        validateAndAuditSong({ title:'Monsterparty', diff:2, artist:'Die Ärzte', bpm:150,
           audit:{ status:'Studio-Verifiziert ✓', origBpm:150, notes:['Party-Punk bei 150 BPM – geradliniger Achtel-Beat.','Kick auf 1, 2+ und 3 in Takt 1 bzw. 1, 2+, 3, 3+ in Takt 2 (synkopiert), Snare auf 2 & 4, Hi-Hat-Achtel.'] },
           levels:[
             { tip:'Achtel-Hi-Hat bei 150 BPM – nicht hetzen, locker bleiben!', events:parseSteps('hh:'+E+':R') },
@@ -472,16 +472,27 @@
       function hideStart() { var s = document.getElementById('startScreen'); if (s) s.classList.add('hidden'); }
       function renderStartScreen() {
         var el = document.getElementById('startGrid'); if (!el) return;
-        el.innerHTML = PRESETS.map(function (p, idx) {
-          return '<button type="button" class="tile" data-action="start-pick" data-idx="' + idx + '">' +
-            '<span class="t-title">' + p.title + '</span>' +
-            '<span class="t-artist">' + p.artist + '</span>' +
-            '<span class="t-bpm mono">' + p.bpm + ' BPM ✓</span></button>';
-        }).join('') +
+        var cats = [[0, '🟢 Leicht'], [1, '🟡 Mittel'], [2, '🔴 Schwer']];
+        var html = '';
+        cats.forEach(function (c) {
+          var items = [];
+          PRESETS.forEach(function (p, idx) { if ((p.diff || 0) === c[0]) items.push({ p: p, idx: idx }); });
+          if (!items.length) return;
+          html += '<div class="start-cat c' + c[0] + '">' + c[1] + '</div><div class="tile-grid">';
+          html += items.map(function (x) {
+            return '<button type="button" class="tile diff-' + c[0] + '" data-action="start-pick" data-idx="' + x.idx + '">' +
+              '<span class="t-title">' + x.p.title + '</span>' +
+              '<span class="t-artist">' + x.p.artist + '</span>' +
+              '<span class="t-bpm mono">' + x.p.bpm + ' BPM ✓</span></button>';
+          }).join('');
+          html += '</div>';
+        });
+        html += '<div class="start-cat cs">✨ Eigenes Lied</div><div class="tile-grid">' +
         '<button type="button" class="tile search" data-action="start-search">' +
           '<span class="t-title">🔍 Eigenes Lied suchen</span>' +
           '<span class="t-artist">KI-Analyse + kritische Zweitprüfung</span>' +
-          '<span class="t-bpm mono">2-Stufen-KI</span></button>';
+          '<span class="t-bpm mono">2-Stufen-KI</span></button></div>';
+        el.innerHTML = html;
       }
       actions['start-pick'] = function (b) { saveProgress(); S.song = PRESETS[Number(b.dataset.idx) || 0]; S.lvl = 0; S.loopMode = 0; setBpmSmooth(S.song.bpm * 0.75); hideStart(); toast('Geladen: ' + S.song.title); };
       actions['start-search'] = function () { hideStart(); document.getElementById('modal-songs').classList.add('open'); };

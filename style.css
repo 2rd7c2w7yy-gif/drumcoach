@@ -199,3 +199,9 @@
     .tile .t-bpm { font-size: 11px; font-weight: 800; color: var(--green); }
     .tile.search { border-style: dashed; border-color: rgba(34,211,238,0.6); background: rgba(34,211,238,0.06); }
     .tile.search .t-bpm { color: var(--cyan); }
+    .start-grid { width: 100%; }
+    .start-cat { width: 100%; font-weight: 900; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; margin: 16px 0 6px; }
+    .start-cat.c0 { color: var(--green); } .start-cat.c1 { color: var(--amber); } .start-cat.c2 { color: var(--rose); } .start-cat.cs { color: var(--cyan); }
+    .tile.diff-0 { border-left: 4px solid var(--green); }
+    .tile.diff-1 { border-left: 4px solid var(--amber); }
+    .tile.diff-2 { border-left: 4px solid var(--rose); }
