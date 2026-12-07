@@ -364,6 +364,9 @@
         var now = nowS(), sd = stepS();
         var drumEvs = S.song.levels[S.lvl].events;
         var bassEvs = (S.song.bassLevels || [])[S.lvl] ? S.song.bassLevels[S.lvl].events : [];
+        // Begleitung spielt immer das volle Level 4 des anderen Instruments
+        var drumEvsAccomp = (S.song.levels[3] || { events: [] }).events;
+        var bassEvsAccomp = (S.song.bassLevels && S.song.bassLevels[3] ? S.song.bassLevels[3] : { events: [] }).events;
         function regNote(abs, id, ht) {
           var k = abs + '_' + id;
           if (!S.nMap[k]) {
@@ -388,8 +391,8 @@
                   (function (e) { setTimeout(function () { if (S.playing) { S.padHit['bass'] = nowS(); S.wave[S.wIdx] = 0.65; } }, Math.max(0, (ht - now) * 1000)); })(ev);
                 }
               }
-              if (S.accomp) { // Schlagzeug als Begleitung (nicht bewerten)
-                for (i = 0; i < drumEvs.length; i++) { if (drumEvs[i].step === s32) drumEvs[i].pads.forEach(function (p) { playDrum(p.id, ht, 0.55); }); }
+              if (S.accomp) { // Schlagzeug als Begleitung, immer Level 4 (nicht bewerten)
+                for (i = 0; i < drumEvsAccomp.length; i++) { if (drumEvsAccomp[i].step === s32) drumEvsAccomp[i].pads.forEach(function (p) { playDrum(p.id, ht, 0.55); }); }
               }
             } else {
               for (i = 0; i < drumEvs.length; i++) {
@@ -401,8 +404,8 @@
                   });
                 }
               }
-              if (S.accomp) { // E-Bass als Begleitung (nicht bewerten)
-                for (i = 0; i < bassEvs.length; i++) { if (bassEvs[i].step === s32) playBass(bassEvs[i].note, bassEvs[i].semi, ht, 0.6); }
+              if (S.accomp) { // E-Bass als Begleitung, immer Level 4 (nicht bewerten)
+                for (i = 0; i < bassEvsAccomp.length; i++) { if (bassEvsAccomp[i].step === s32) playBass(bassEvsAccomp[i].note, bassEvsAccomp[i].semi, ht, 0.6); }
               }
             }
           }
@@ -592,6 +595,12 @@
       }
       actions['start-pick'] = function (b) { saveProgress(); S.song = PRESETS[Number(b.dataset.idx) || 0]; S.lvl = 0; S.loopMode = 0; setBpmSmooth(S.song.bpm * 0.75); hideStart(); toast('Geladen: ' + S.song.title); };
       actions['start-search'] = function () { hideStart(); document.getElementById('modal-songs').classList.add('open'); };
+      actions['go-home'] = function () {
+        saveProgress();
+        if (S.playing) { S.playing = false; if (schedId) clearTimeout(schedId); schedId = null; syncUI(); }
+        var s = document.getElementById('startScreen');
+        if (s) { renderStartScreen(); s.classList.remove('hidden'); }
+      };
       actions['pick-instrument'] = function (b) {
         S.instrument = b.dataset.inst === 'bass' ? 'bass' : 'drums';
         lsSet('dc_instrument', S.instrument);
