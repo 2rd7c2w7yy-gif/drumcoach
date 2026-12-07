@@ -308,35 +308,52 @@
       function playDrum(id, when, boost) {
         var c = initAudio(); if (!c || S.vol <= 0.01) return;
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
+        // Hilfsfunktionen fuer realistischere Synthese
+        function noiseBurst(t0, dur, filtType, freq, q, peak) {
+          if (!nBuf) return;
+          var ns = c.createBufferSource(), fl = c.createBiquadFilter(), ng = c.createGain();
+          ns.buffer = nBuf; ns.loop = true;
+          fl.type = filtType; fl.frequency.value = freq; fl.Q.value = q || 1;
+          ng.gain.setValueAtTime(peak * v, t0); ng.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+          ns.connect(fl); fl.connect(ng); ng.connect(c.destination); ns.start(t0); ns.stop(t0 + dur + 0.02);
+        }
+        function metallic(t0, dur, base, peak) { // Becken-Metall: inharmonsiche Teiltoene (wie 808-Cymbal)
+          [1, 1.483, 2.09, 2.94, 4.16].forEach(function (r, i) {
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = 'square'; o.frequency.value = base * r;
+            g.gain.setValueAtTime(peak * v / (i + 1.5), t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur * (1 - i * 0.12));
+            o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+          });
+        }
         try {
           if (id === 'kick') {
+            // Kugel: Sinus mit Pitch-Drop + Click-Transient (Beater)
             var o = c.createOscillator(), g = c.createGain();
-            o.frequency.setValueAtTime(145, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-            g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
-            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.24);
+            o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(43, t + 0.12);
+            g.gain.setValueAtTime(0.95 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.4);
+            noiseBurst(t, 0.012, 'highpass', 1100, 1, 0.35); // Beater-Click
           } else if (id === 'snare') {
-            var o2 = c.createOscillator(), g2 = c.createGain(); o2.type = 'triangle'; o2.frequency.setValueAtTime(185, t);
-            g2.gain.setValueAtTime(0.48 * v, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-            o2.connect(g2); g2.connect(c.destination); o2.start(t); o2.stop(t + 0.12);
-            if (nBuf) {
-              var ns = c.createBufferSource(), fl = c.createBiquadFilter(), ng = c.createGain();
-              ns.buffer = nBuf; fl.type = 'highpass'; fl.frequency.value = 1200;
-              ng.gain.setValueAtTime(0.65 * v, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-              ns.connect(fl); fl.connect(ng); ng.connect(c.destination); ns.start(t); ns.stop(t + 0.17);
-            }
+            // Kessel-Korpus + Snare-Teppich
+            var o2 = c.createOscillator(), g2 = c.createGain();
+            o2.type = 'triangle'; o2.frequency.setValueAtTime(196, t); o2.frequency.exponentialRampToValueAtTime(160, t + 0.1);
+            g2.gain.setValueAtTime(0.55 * v, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            o2.connect(g2); g2.connect(c.destination); o2.start(t); o2.stop(t + 0.15);
+            noiseBurst(t, 0.19, 'bandpass', 1900, 0.8, 0.6);  // Teppich-Körper
+            noiseBurst(t, 0.07, 'highpass', 5200, 1, 0.22);  // Teppich-Scheppern
           } else if (id === 'hihat' || id === 'crash' || id === 'ride') {
-            if (!nBuf) return;
-            var cs = c.createBufferSource(), cf = c.createBiquadFilter(), cg = c.createGain();
-            cs.buffer = nBuf; cf.type = id === 'hihat' ? 'highpass' : 'bandpass';
-            cf.frequency.value = id === 'hihat' ? 6800 : (id === 'ride' ? 4800 : 3500);
-            var dur = id === 'hihat' ? 0.065 : (id === 'ride' ? 0.22 : 0.42);
-            cg.gain.setValueAtTime((id === 'hihat' ? 0.38 : 0.55) * v, t); cg.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            cs.connect(cf); cf.connect(cg); cg.connect(c.destination); cs.start(t); cs.stop(t + dur + 0.02);
+            var isHat = id === 'hihat';
+            var dur = isHat ? 0.06 : (id === 'ride' ? 0.5 : 0.9);
+            var base = isHat ? 8200 : (id === 'ride' ? 5600 : 4100);
+            noiseBurst(t, dur, isHat ? 'highpass' : 'bandpass', isHat ? 7600 : base, isHat ? 1 : 0.6, isHat ? 0.34 : 0.5);
+            metallic(t, dur, base * 1.02, isHat ? 0.10 : 0.16);
           } else {
-            var fr = id === 'tom1' ? 185 : (id === 'tom2' ? 140 : 98), to = c.createOscillator(), tg = c.createGain();
-            to.frequency.setValueAtTime(fr * 1.3, t); to.frequency.exponentialRampToValueAtTime(fr, t + 0.14);
-            tg.gain.setValueAtTime(0.78 * v, t); tg.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-            to.connect(tg); tg.connect(c.destination); to.start(t); to.stop(t + 0.23);
+            // Toms: Membran-Pitch-Drop + kurzer Anschlag
+            var fr = id === 'tom1' ? 196 : (id === 'tom2' ? 147 : 98), to = c.createOscillator(), tg = c.createGain();
+            to.frequency.setValueAtTime(fr * 1.45, t); to.frequency.exponentialRampToValueAtTime(fr, t + 0.13);
+            tg.gain.setValueAtTime(0.85 * v, t); tg.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+            to.connect(tg); tg.connect(c.destination); to.start(t); to.stop(t + 0.32);
+            noiseBurst(t, 0.015, 'highpass', 2500, 1, 0.18);
           }
         } catch (e) {}
       }
@@ -346,26 +363,47 @@
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
         try {
           var f = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
-          var o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
-          o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t);
-          fl.type = 'lowpass'; fl.frequency.setValueAtTime(900, t); fl.frequency.exponentialRampToValueAtTime(300, t + 0.28);
-          g.gain.setValueAtTime(0.5 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
-          o.connect(fl); fl.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.34);
+          // Saiten-Pluck: zwei leicht verstimmte Saegezahne + Filterhuellkurve ( Daempfung ) + Sub-Sinus
+          var fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 4;
+          fl.frequency.setValueAtTime(3200, t); fl.frequency.exponentialRampToValueAtTime(280, t + 0.22);
+          var g = c.createGain(); g.gain.setValueAtTime(0.55 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+          fl.connect(g); g.connect(c.destination);
+          [{ d: 0, a: 1 }, { d: 0.006, a: 0.7 }].forEach(function (p) {
+            var o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * (1 + p.d), t);
+            var og = c.createGain(); og.gain.value = p.a;
+            o.connect(og); og.connect(fl); o.start(t); o.stop(t + 0.52);
+          });
+          var sub = c.createOscillator(), sg = c.createGain(); // Sub-Bass fuer kleine Lautsprecher
+          sub.type = 'sine'; sub.frequency.setValueAtTime(f, t);
+          sg.gain.setValueAtTime(0.35 * v, t); sg.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          sub.connect(sg); sg.connect(c.destination); sub.start(t); sub.stop(t + 0.47);
         } catch (e) {}
       }
 
+      var distCurve = null;
       function playGuitar(note, semi, when, boost) {
         var c = initAudio(); if (!c || S.vol <= 0.01) return;
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
         try {
           var f = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
-          var fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 2600;
-          var g = c.createGain(); g.gain.setValueAtTime(0.32 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-          fl.connect(g); g.connect(c.destination);
-          [0, 7].forEach(function (iv) { // Power Chord: Grundton + Quinte
-            var o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * Math.pow(2, iv / 12), t);
-            o.connect(fl); o.start(t); o.stop(t + 0.28);
+          if (!distCurve) { distCurve = new Float32Array(256); for (var i = 0; i < 256; i++) { var x = i / 127.5 - 1; distCurve[i] = Math.tanh(3.2 * x); } }
+          var ws = c.createWaveShaper(); ws.curve = distCurve; ws.oversample = '2x'; // Verzerrung wie ein Amp
+          var fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 3800;
+          var g = c.createGain(); g.gain.setValueAtTime(0.30 * v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          ws.connect(fl); fl.connect(g); g.connect(c.destination);
+          [0, 7].forEach(function (iv) { // Power Chord: Grundton + Quinte, leicht gegeneinander verstimmt
+            [0, 0.004].forEach(function (det) {
+              var o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * Math.pow(2, iv / 12) * (1 + det), t);
+              o.connect(ws); o.start(t); o.stop(t + 0.36);
+            });
           });
+          // Plektrum-Anschlag
+          if (nBuf) {
+            var ns = c.createBufferSource(), ng = c.createGain();
+            ns.buffer = nBuf; var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
+            ng.gain.setValueAtTime(0.15 * v, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.015);
+            ns.connect(hp); hp.connect(ng); ng.connect(c.destination); ns.start(t); ns.stop(t + 0.02);
+          }
         } catch (e) {}
       }
 
