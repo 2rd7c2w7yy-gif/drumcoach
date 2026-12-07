@@ -1,5 +1,11 @@
     (function () {
       'use strict';
+      // Debug: JS-Fehler als Toast sichtbar machen + Live-Handle fuer die Konsole
+      window.addEventListener('error', function (e) {
+        var t = document.getElementById('toast');
+        if (t) { t.textContent = 'JS-Fehler: ' + e.message; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 9000); }
+      });
+      window.__dc = { get S() { return S; }, getActx: function () { return actx; }, nowS: nowS, initAudio: initAudio };
       try { if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('standalone-mode'); } catch (e) {}
 
       /* 1. BULLETPROOF iOS / iPadOS TOUCHEND + CLICK UNIFIED DISPATCHER */
@@ -911,6 +917,7 @@
         requestAnimationFrame(loop);
       }
       syncUI(); renderStartScreen(); onResize(); requestAnimationFrame(loop);
+      window.__dc.ready = true;
 
       var rb = document.getElementById('readyBadge');
       if (rb) { rb.textContent = '● Bereit ✓'; rb.style.color = '#10b981'; rb.style.borderColor = '#10b981'; rb.style.background = 'rgba(16,185,129,0.16)'; }
