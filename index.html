@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>DrumCoach AI – Alesis Edition (v3.0 iPhone &amp; iPad Studio)</title>
-  <link rel="stylesheet" href="style.css?v=3.7" />
+  <link rel="stylesheet" href="style.css?v=3.8" />
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -28,6 +28,7 @@
       <button type="button" id="btnMic" class="btn tbtn mic-off" data-action="toggle-mic">🎤 <span id="uiMic">Mikro AUS</span></button>
       <button type="button" class="btn tbtn" data-action="open-modal" data-modal="calib">⚙️</button>
       <button type="button" class="btn tbtn" data-action="open-modal" data-modal="stats">📊 Coach</button>
+      <button type="button" id="btnAccomp" class="btn tbtn" data-action="toggle-accomp" title="Anderes Instrument als Begleitung abspielen">🎚 <span id="uiAccomp">Begleitung AUS</span></button>
       <button type="button" class="btn tbtn" data-action="open-modal" data-modal="github">⬇️ GitHub</button>
       <button type="button" id="btnViewMode" class="btn tbtn dev-pill" data-action="cycle-view" title="Ansicht wechseln: Auto / iPad Studio / iPhone Kompakt">📱 Auto</button>
     </header>
@@ -46,7 +47,7 @@
       <section class="box box-kit">
         <div class="mini-hdr">
           <span style="font-weight:800;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            ALESIS MESH KIT · <span id="uiArtist" style="color:#94a3b8;">The White Stripes</span> (<span id="uiBpm" class="mono" style="color:#22d3ee;">93 BPM</span>)
+            <span id="uiKitLabel">ALESIS MESH KIT</span> · <span id="uiArtist" style="color:#94a3b8;">The White Stripes</span> (<span id="uiBpm" class="mono" style="color:#22d3ee;">93 BPM</span>)
           </span>
           <span id="readyBadge">⏳ Lädt...</span>
         </div>
@@ -198,11 +199,15 @@
   <div id="startScreen">
     <div class="start-inner">
       <h1 class="start-logo">🥁 DrumCoach</h1>
-      <p class="start-sub">Wähle einen Song zum Üben — oder suche dir ein eigenes Lied per KI.</p>
+      <p class="start-sub">Wähle dein Instrument und dann einen Song zum Üben.</p>
+      <div class="inst-row">
+        <button type="button" class="inst-tile active" id="instDrums" data-action="pick-instrument" data-inst="drums"><span class="inst-ico">🥁</span><span class="inst-name">Schlagzeug</span></button>
+        <button type="button" class="inst-tile" id="instBass" data-action="pick-instrument" data-inst="bass"><span class="inst-ico">🎸</span><span class="inst-name">E-Bass</span></button>
+      </div>
       <div id="startGrid" class="start-grid"></div>
     </div>
   </div>
 
-  <script src="app.js?v=3.7"></script>
+  <script src="app.js?v=3.8"></script>
 </body>
 </html>
