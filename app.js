@@ -466,7 +466,25 @@
       actions['toggle-lookahead'] = function (b) { S.lookIdx = (S.lookIdx + 1) % LOOKS.length; S.lookSec = LOOKS[S.lookIdx]; b.textContent = 'Sicht: ' + S.lookSec.toFixed(1) + 's'; };
       actions['toggle-lanes'] = function (b) { S.lanes7 = !S.lanes7; b.textContent = S.lanes7 ? '7-Spur' : '4-Spur'; };
       actions['close-modal'] = function (b) { var m = b.closest('.modal-backdrop'); if (m) m.classList.remove('open'); };
-      actions['pick-song'] = function (b) { saveProgress(); S.song = PRESETS[Number(b.dataset.idx) || 0]; S.lvl = 0; S.loopMode = 0; setBpmSmooth(S.song.bpm * 0.75); document.getElementById('modal-songs').classList.remove('open'); toast('Geladen: ' + S.song.title); };
+      actions['pick-song'] = function (b) { saveProgress(); S.song = PRESETS[Number(b.dataset.idx) || 0]; S.lvl = 0; S.loopMode = 0; setBpmSmooth(S.song.bpm * 0.75); document.getElementById('modal-songs').classList.remove('open'); hideStart(); toast('Geladen: ' + S.song.title); };
+
+      /* STARTBILDSCHIRM: Kachel-Optik mit allen Presets + Such-Kachel */
+      function hideStart() { var s = document.getElementById('startScreen'); if (s) s.classList.add('hidden'); }
+      function renderStartScreen() {
+        var el = document.getElementById('startGrid'); if (!el) return;
+        el.innerHTML = PRESETS.map(function (p, idx) {
+          return '<button type="button" class="tile" data-action="start-pick" data-idx="' + idx + '">' +
+            '<span class="t-title">' + p.title + '</span>' +
+            '<span class="t-artist">' + p.artist + '</span>' +
+            '<span class="t-bpm mono">' + p.bpm + ' BPM ✓</span></button>';
+        }).join('') +
+        '<button type="button" class="tile search" data-action="start-search">' +
+          '<span class="t-title">🔍 Eigenes Lied suchen</span>' +
+          '<span class="t-artist">KI-Analyse + kritische Zweitprüfung</span>' +
+          '<span class="t-bpm mono">2-Stufen-KI</span></button>';
+      }
+      actions['start-pick'] = function (b) { saveProgress(); S.song = PRESETS[Number(b.dataset.idx) || 0]; S.lvl = 0; S.loopMode = 0; setBpmSmooth(S.song.bpm * 0.75); hideStart(); toast('Geladen: ' + S.song.title); };
+      actions['start-search'] = function () { hideStart(); document.getElementById('modal-songs').classList.add('open'); };
       actions['open-modal'] = function (b) {
         var m = b.dataset.modal;
         if (m === 'audit') fillAudit();
@@ -625,6 +643,32 @@
         if (e.changedTouches && e.changedTouches.length) { lastMatTouch = Date.now(); if (e.cancelable) e.preventDefault(); tapMatrix(e.changedTouches[0].clientX); }
       }, { passive: false });
       mCv.addEventListener('mousedown', function (e) { if (Date.now() - lastMatTouch > 400) tapMatrix(e.clientX); });
+
+      // Touch/ Maus-Scrubbing auf dem Highway: horizontal wischen = Vor-/Zurückspulen (14 px pro Step)
+      var scrub = null;
+      function scrubTo(clientX) {
+        if (!scrub || !S.playing) return;
+        var target = Math.max(-16, scrub.cur + (scrub.x - clientX) / 14);
+        var now = nowS();
+        S.t0 = now - target * stepS();
+        S.nextStep = Math.ceil(target);
+        S.notes = []; S.nMap = {}; S.cur32 = -1;
+      }
+      hCv.addEventListener('touchstart', function (e) {
+        if (e.changedTouches && e.changedTouches.length) {
+          scrub = { x: e.changedTouches[0].clientX, cur: S.playing ? (nowS() - S.t0) / stepS() : 0 };
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+      hCv.addEventListener('touchmove', function (e) {
+        if (scrub && e.changedTouches && e.changedTouches.length) { scrubTo(e.changedTouches[0].clientX); if (e.cancelable) e.preventDefault(); }
+      }, { passive: false });
+      hCv.addEventListener('touchend', function () { scrub = null; });
+      hCv.addEventListener('touchcancel', function () { scrub = null; });
+      var lastHwMouse = 0;
+      hCv.addEventListener('mousedown', function (e) { lastHwMouse = Date.now(); scrub = { x: e.clientX, cur: S.playing ? (nowS() - S.t0) / stepS() : 0 }; });
+      window.addEventListener('mousemove', function (e) { if (scrub && Date.now() - lastHwMouse < 600) scrubTo(e.clientX); });
+      window.addEventListener('mouseup', function () { scrub = null; });
 
       function rRect(c, x, y, w, h, rad) {
         var r = Math.max(0, Math.min(rad, w * 0.5, h * 0.5));
@@ -855,7 +899,7 @@
         }
         requestAnimationFrame(loop);
       }
-      syncUI(); onResize(); requestAnimationFrame(loop);
+      syncUI(); renderStartScreen(); onResize(); requestAnimationFrame(loop);
 
       var rb = document.getElementById('readyBadge');
       if (rb) { rb.textContent = '● Bereit ✓'; rb.style.color = '#10b981'; rb.style.borderColor = '#10b981'; rb.style.background = 'rgba(16,185,129,0.16)'; }
