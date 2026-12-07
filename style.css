@@ -151,7 +151,7 @@
 
     .fb-card { background: var(--card); border: 1px solid rgba(16,185,129,0.45); border-radius: 9px; padding: 5px 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
     .wave-box { background: var(--card); border: 1px solid var(--border); border-radius: 9px; height: 34px; position: relative; overflow: hidden; }
-    .lvl-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .lvl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
     .lvl-btn { padding: 6px 3px; border-radius: 8px; background: #090e1c; border: 1px solid var(--border); font-size: 10.5px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; }
     .lvl-btn.active { background: rgba(34,211,238,0.22); border-color: var(--cyan); color: #fff; box-shadow: inset 0 0 12px rgba(34,211,238,0.18); }
     .lvl-sub { display: none; font-size: 9.5px; font-weight: 600; color: #94a3b8; }
@@ -177,7 +177,7 @@
     .sec { background: #080c18; border: 1px solid var(--border); border-radius: 10px; padding: 9px; display: flex; flex-direction: column; gap: 6px; }
     .sec-h { font-size: 10.5px; font-weight: 800; color: var(--cyan); text-transform: uppercase; }
     .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
-    .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .g4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
     .inp { width: 100%; background: #0e1629; border: 1px solid var(--border-hi); border-radius: 8px; padding: 8px 10px; color: #fff; font-size: 13px; outline: none; }
     .cta { width: 100%; padding: 10px; border-radius: 9px; background: linear-gradient(90deg, #22d3ee, #10b981); color: #06101d; font-weight: 900; font-size: 12.5px; }
     .p-item { text-align: left; padding: 8px 10px; border-radius: 9px; background: #10182d; border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 6px; }

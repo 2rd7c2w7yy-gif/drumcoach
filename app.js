@@ -213,6 +213,19 @@
       ];
 
       /* 3. STATE, DEVICE VIEW ENGINE (iPhone vs iPad Studio), AUDIO & SCHEDULER */
+      // Level-Struktur auf 3 reduzieren: alt L1 (Puls) entfaellt, alt L2->L1, alt L3->L2.
+      // Alt L4 -> neu L3, dabei Fills/Akzente am Taktende (Step >= 28) entfernt, damit der Sprung L2->L3 weicher wird.
+      PRESETS.forEach(function (song) {
+        var old = song.levels;
+        song.levels = [
+          old[1],
+          old[2],
+          { tip: old[3].tip, events: old[3].events
+              .filter(function (ev) { return ev.step < 28; })
+              .map(function (ev) { return { step: ev.step, pads: ev.pads.map(function (p) { return { id: p.id, limb: p.limb }; }) }; }) }
+        ];
+      });
+
       var LOOKS = [4.0, 5.0, 2.8], actx = null, nBuf = null, schedId = null, micStream = null, analyser = null, tData = null, fData = null, wakeLock = null;
       var audioBase = 0; // Offset: performance-now minus AudioContext-Clock
       var S = {
@@ -434,7 +447,7 @@
         else { S.notes = []; S.nMap = {}; S.playing = true; S.t0 = nowS() + 0.05 + 16 * stepS(); S.nextStep = -16; scheduleTick(); }
         syncUI();
       };
-      actions['set-level'] = function (b) { saveProgress(); S.lvl = Number(b.dataset.level) || 0; setBpmSmooth(S.song.bpm * [0.6, 0.75, 0.88, 1][S.lvl]); S.notes = []; S.nMap = {}; toast(S.song.levels[S.lvl].tip); };
+      actions['set-level'] = function (b) { saveProgress(); S.lvl = Number(b.dataset.level) || 0; setBpmSmooth(S.song.bpm * [0.7, 0.85, 1][S.lvl]); S.notes = []; S.nMap = {}; toast(S.song.levels[S.lvl].tip); };
       actions['set-speed'] = function (b) { setBpmSmooth(S.song.bpm * Number(b.dataset.speed)); };
       actions['bpm-delta'] = function (b) { setBpmSmooth(S.bpm + Number(b.dataset.delta)); };
       actions['cycle-loop'] = function () { S.loopMode = (S.loopMode + 1) % 3; S.notes = []; S.nMap = {}; syncUI(); toast(['Loop: Takt 1 + 2', 'Fokus: Nur Takt 1', 'Fokus: Nur Takt 2'][S.loopMode]); };
@@ -574,21 +587,20 @@
         if (hit) { S.song = hit; S.lvl = 0; setBpmSmooth(hit.bpm * 0.75); document.getElementById('modal-songs').classList.remove('open'); toast('✓ Studio-Preset geladen!'); return; }
         var st = document.getElementById('aiStatus'); st.style.display = 'block';
         st.textContent = '1/2 KI-Transkription (32-Step Groove) läuft...';
-        var schema = 'Schema: {"title":string,"artist":string,"bpm":number,"corrections":[string],"levels":[{"tip":string,"events":[{"step":0..31,"pads":[{"id":"hihat|crash|snare|tom1|kick|tom2|tom3|ride","limb":"R|L|F"}]}]}]} (4 levels).';
+        var schema = 'Schema: {"title":string,"artist":string,"bpm":number,"corrections":[string],"levels":[{"tip":string,"events":[{"step":0..31,"pads":[{"id":"hihat|crash|snare|tom1|kick|tom2|tom3|ride","limb":"R|L|F"}]}]}]} (3 levels).';
         var draft = await askGemini('Du bist Drum-Transkribierer für ein Alesis 8-Pad E-Drum-Set. ' + schema, 'Transkribiere 2 Takte (0..31): "' + ti + '" von "' + ar + '".');
         st.textContent = '2/2 Kritische Musikologen-Zweitprüfung (BPM, Synkopen, 2-Hände-Regel)...';
         var ver = draft ? await askGemini('Du bist strenger Schlagzeug-Prüfer. Korrigiere Half-/Double-Time-BPM, falsche Standard-Hi-Hats und garantiere max. 2 Hände gleichzeitig! ' + schema, 'Prüfe kritisch: ' + JSON.stringify(draft)) : null;
-        var out = (ver && Array.isArray(ver.levels) && ver.levels.length === 4) ? validateAndAuditSong({
+        var out = (ver && Array.isArray(ver.levels) && ver.levels.length === 3) ? validateAndAuditSong({
           title: ver.title || ti, artist: ver.artist || ar, bpm: ver.bpm, levels: ver.levels,
           audit: { status:'2-Stufen KI-Geprüft ✓', origBpm: draft.bpm || ver.bpm, notes: ver.corrections || ['Zweitprüfung & 2-Hände-Check erfolgreich.'] }
         }) : validateAndAuditSong({
           title: ti, artist: ar, bpm: ti.toLowerCase().indexOf('air') >= 0 ? 95 : 106,
           audit: { status:'Regel-Geprüft ✓', origBpm: 106, notes:['2-Takt-Groove mit Kick-Synkope & Tom-Fill erstellt (für Live-KI optional API-Key unter GitHub speichern).'] },
           levels:[
-            { tip:'Stufe 1: Ruhige Achtel auf der Hi-Hat.', events:parseSteps('hh:'+E+':R') },
-            { tip:'Stufe 2: Kick auf 1, 2+, 3 und Snare auf 2 & 4.', events:parseSteps('kk:0,6,8,16,22,24|sn:'+SN24+':L') },
-            { tip:'Stufe 3: Kompletter Groove mit Hi-Hat, Kick & Snare.', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L') },
-            { tip:'Stufe 4: Mit Crash auf 1 und Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:2,4,6,8,10,12,14,16,18,20,22,24,26:R|kk:0,6,8,16,22,24|sn:4,12,20:L|t1:28:L|t2:30:R|t3:31:R') }
+            { tip:'Stufe 1: Kick auf 1, 2+, 3 und Snare auf 2 & 4.', events:parseSteps('kk:0,6,8,16,22,24|sn:'+SN24+':L') },
+            { tip:'Stufe 2: Kompletter Groove mit Hi-Hat, Kick & Snare.', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L') },
+            { tip:'Stufe 3: Mit Crash auf 1 und Groove ohne Fill.', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24|sn:'+SN24+':L') }
           ]
         });
         st.style.display = 'none'; saveProgress(); S.song = out; S.lvl = 0; S.loopMode = 0; setBpmSmooth(out.bpm * 0.75);
