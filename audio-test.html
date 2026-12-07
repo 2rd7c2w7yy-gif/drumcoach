@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DrumCoach Audio-Test</title>
+<style>
+  body { background:#070a14; color:#f8fafc; font-family:-apple-system,sans-serif; padding:24px; max-width:640px; }
+  h1 { font-size:20px; } button { font-size:16px; padding:14px 20px; border-radius:10px; border:none; background:#22d3ee; color:#06101d; font-weight:900; }
+  #out { margin-top:16px; font-family:ui-monospace,monospace; font-size:13px; white-space:pre-wrap; background:#0d1324; border:1px solid #23345c; border-radius:10px; padding:12px; }
+  .ok { color:#10b981; } .bad { color:#fb7185; }
+</style>
+</head>
+<body>
+<h1>🥁 Audio-Diagnose</h1>
+<p>Schritt 1 läuft automatisch (Auto-Play-Test). Schritt 2 braucht einen echten Klick auf den Button.</p>
+<button id="btn">▶ Klick-Test: Beep abspielen</button>
+<div id="out"></div>
+<script>
+(function () {
+  var out = document.getElementById('out');
+  function log(msg, cls) {
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = msg;
+    out.appendChild(d);
+  }
+  function beep(c, freq) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.value = freq || 440;
+    g.gain.setValueAtTime(0.3, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.5);
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + 0.55);
+  }
+  var C = window.AudioContext || window.webkitAudioContext;
+  log('AudioContext verfügbar: ' + (C ? 'JA' : 'NEIN'), C ? 'ok' : 'bad');
+  if (!C) return;
+
+  // Schritt 1: Auto-Play-Test (ohne Gesture)
+  var c1 = new C();
+  log('Auto (ohne Klick): state=' + c1.state);
+  c1.resume().then(function () {
+    setTimeout(function () {
+      log('Auto nach resume(): state=' + c1.state + ', currentTime=' + c1.currentTime.toFixed(3),
+          c1.state === 'running' ? 'ok' : 'bad');
+      if (c1.state === 'running') beep(c1, 330);
+    }, 400);
+  });
+
+  // Schritt 2: Klick-Test (echter Gesture)
+  document.getElementById('btn').addEventListener('click', function () {
+    log('--- Klick-Test ---');
+    var c2 = new C();
+    log('Klick: state sofort=' + c2.state);
+    var p = c2.resume();
+    if (p && p.then) p.then(function () {
+      log('Klick: state nach resume()=' + c2.state, c2.state === 'running' ? 'ok' : 'bad');
+      beep(c2, 660);
+      var t0 = c2.currentTime;
+      setTimeout(function () {
+        log('Klick: currentTime läuft: ' + t0.toFixed(3) + ' -> ' + c2.currentTime.toFixed(3) + (c2.currentTime > t0 ? ' ✓' : ' ✗'), c2.currentTime > t0 ? 'ok' : 'bad');
+        log('FERTIG: Beep sollte bei 660 Hz hörbar gewesen sein.');
+      }, 300);
+    });
+    if (!p) { log('resume() lieferte kein Promise'); }
+  });
+})();
+</script>
+</body>
+</html>
