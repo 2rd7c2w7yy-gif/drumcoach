@@ -598,8 +598,8 @@
 
         var loopLabels = ['🔁 Takt 1+2', '🔁 Nur Takt 1', '🔁 Nur Takt 2'], shortLoops = ['1+2', 'T1', 'T2'];
         var bl1 = document.getElementById('btnLoop'), bl2 = document.getElementById('btnLoopCompact');
-        bl1.textContent = loopLabels[S.loopMode]; bl1.classList.toggle('loop-on', S.loopMode > 0);
-        bl2.textContent = shortLoops[S.loopMode]; bl2.classList.toggle('loop-on', S.loopMode > 0);
+        if (bl1) { bl1.textContent = loopLabels[S.loopMode]; bl1.classList.toggle('loop-on', S.loopMode > 0); }
+        if (bl2) { bl2.textContent = shortLoops[S.loopMode]; bl2.classList.toggle('loop-on', S.loopMode > 0); }
         document.getElementById('uiMatLoopHint').textContent = S.loopMode === 0 ? 'Loop: Takt 1 + Takt 2' : (S.loopMode === 1 ? 'Fokus-Loop: NUR TAKT 1' : 'Fokus-Loop: NUR TAKT 2');
 
         document.getElementById('presetGrid').innerHTML = PRESETS.map(function (p, idx) {
