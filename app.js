@@ -306,7 +306,7 @@
         });
       }
       function playSample(id, when, boost, rate) {
-        var c = initAudio(); if (!c || !sBufs[id] || S.vol <= 0.01) return false;
+        var c = initAudio(); if (!c || !sBufs[id] || !sBufs[id].duration || S.vol <= 0.01) return false;
         var t = c.currentTime + Math.max(0, (when || nowS()) - nowS()), v = Math.min(1, S.vol * (boost || 1));
         try {
           var bs = c.createBufferSource(); bs.buffer = sBufs[id]; if (rate) bs.playbackRate.value = rate;
