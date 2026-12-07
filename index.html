@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>DrumCoach AI – Alesis Edition (v3.0 iPhone &amp; iPad Studio)</title>
-  <link rel="stylesheet" href="style.css?v=3.2" />
+  <link rel="stylesheet" href="style.css?v=3.3" />
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -118,6 +118,10 @@
           <button type="button" id="btnPlay" class="btn play-btn" data-action="toggle-play">▶ START</button>
           <button type="button" id="btnLoopCompact" class="btn tbtn ctrl-click-btn" style="height:36px;" data-action="cycle-loop" title="Takt-Loop umschalten">1+2</button>
           <button type="button" id="btnClick" class="btn tbtn active ctrl-click-btn" style="height:36px;" data-action="toggle-click">Click AN</button>
+          <button type="button" class="btn tbtn ctrl-click-btn" style="height:36px;" data-action="seek" data-delta="-16" title="Ein Takt zurück (Shift: nur bei Wiedergabe)">⏪ −Takt</button>
+          <button type="button" class="btn tbtn ctrl-click-btn" style="height:36px;" data-action="seek" data-delta="-4" title="Einen Schlag zurück">−1</button>
+          <button type="button" class="btn tbtn ctrl-click-btn" style="height:36px;" data-action="seek" data-delta="4" title="Einen Schlag vor">+1</button>
+          <button type="button" class="btn tbtn ctrl-click-btn" style="height:36px;" data-action="seek" data-delta="16" title="Ein Takt vor">Takt+ ⏩</button>
         </div>
       </section>
     </main>
@@ -193,6 +197,6 @@
     </div>
   </div></div>
 
-  <script src="app.js?v=3.2"></script>
+  <script src="app.js?v=3.3"></script>
 </body>
 </html>

@@ -432,6 +432,23 @@
       actions['set-speed'] = function (b) { setBpmSmooth(S.song.bpm * Number(b.dataset.speed)); };
       actions['bpm-delta'] = function (b) { setBpmSmooth(S.bpm + Number(b.dataset.delta)); };
       actions['cycle-loop'] = function () { S.loopMode = (S.loopMode + 1) % 3; S.notes = []; S.nMap = {}; syncUI(); toast(['Loop: Takt 1 + 2', 'Fokus: Nur Takt 1', 'Fokus: Nur Takt 2'][S.loopMode]); };
+      // Vor-/Zurückspulen in Steps (±4 = ein Schlag, ±16 = ein Takt); nur während der Wiedergabe
+      function seekSteps(delta) {
+        if (!S.playing) { toast('Spulen nur während der Wiedergabe ▶'); return; }
+        var sd = stepS(), now = nowS();
+        var cur = (now - S.t0) / sd;
+        var target = Math.max(-16, cur + delta);
+        S.t0 = now - target * sd;
+        S.nextStep = Math.ceil(target);
+        S.notes = []; S.nMap = {}; S.cur32 = -1;
+        toast((delta > 0 ? '⏩ +' : '⏪ −') + Math.abs(delta) + (Math.abs(delta) === 16 ? ' Steps (1 Takt)' : ' Steps (1 Schlag)'));
+      }
+      actions['seek'] = function (b) { seekSteps(Number(b.dataset.delta) || 0); };
+      document.addEventListener('keydown', function (e) {
+        if (e.target && e.target.tagName === 'INPUT') return;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); seekSteps(e.shiftKey ? -16 : -4); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); seekSteps(e.shiftKey ? 16 : 4); }
+      });
       actions['cycle-view'] = function () {
         var order = ['auto', 'ipad', 'iphone'];
         S.viewPref = order[(order.indexOf(S.viewPref) + 1) % 3];
