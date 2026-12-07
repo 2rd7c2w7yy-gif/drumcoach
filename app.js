@@ -230,7 +230,7 @@
       });
 
       /* E-BASS: Grundton pro Song + Bass-Linien (abgeleitet aus den Kick-Spuren der Drum-Level) */
-      var ROOTS = { 'Seven Nation Army':'E1', 'We Will Rock You':'A1', 'Billie Jean':'F#1', 'Back in Black':'E1', 'Boulevard of Broken Dreams':'G1', 'Smoke on the Water':'G1', 'Heathens':'E1', 'Drum Show':'C#1', 'Junge':'A1', 'Monsterparty':'A1' };
+      var ROOTS = { 'Seven Nation Army':'E1', 'We Will Rock You':'B1', 'Billie Jean':'F#1', 'Back in Black':'E1', 'Boulevard of Broken Dreams':'G#1', 'Smoke on the Water':'G1', 'Heathens':'E1', 'Drum Show':'C#1', 'Junge':'Bb1', 'Monsterparty':'A1' };
       var BASS_STRINGS = ['E1', 'A1', 'D2', 'G2']; // offene Saiten (Bass-Canvas-Tap)
       var GUITAR_STRINGS = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4']; // offene Saiten (Gitarren-Canvas-Tap)
       function noteFreq(n) {
