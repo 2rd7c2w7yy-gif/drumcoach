@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>DrumCoach AI – Alesis Edition (v3.0 iPhone &amp; iPad Studio)</title>
-  <link rel="stylesheet" href="style.css?v=3.26" />
+  <link rel="stylesheet" href="style.css?v=3.30" />
 </head>
 <body>
   <div id="toast" class="toast"></div>
@@ -25,7 +25,12 @@
       <button type="button" id="btnMic" class="btn tbtn mic-off" data-action="toggle-mic">🎤 <span id="uiMic">Mikro AUS</span></button>
       <button type="button" class="btn tbtn" data-action="open-modal" data-modal="calib" title="Mikrofon, Empfindlichkeit, Latenz, Lautstärke">⚙️</button>
       <button type="button" class="btn tbtn" data-action="open-modal" data-modal="stats" title="Spiel-Auswertung & Statistik">📊 Statistik</button>
-      <button type="button" id="btnAccomp" class="btn tbtn" data-action="toggle-accomp" title="Anderes Instrument als Begleitung abspielen">🎚 <span id="uiAccomp">Begleitung AUS</span></button>
+      <button type="button" class="btn tbtn" data-action="set-speed" data-speed="0.5" title="Tempo 50 %">50%</button>
+      <button type="button" class="btn tbtn" data-action="set-speed" data-speed="0.75" title="Tempo 75 %">75%</button>
+      <button type="button" class="btn tbtn" data-action="set-speed" data-speed="1" title="Originaltempo 100 %">100%</button>
+      <button type="button" class="btn tbtn mono" data-action="bpm-delta" data-delta="-5" title="5 BPM langsamer">−5</button>
+      <button type="button" class="btn tbtn mono" data-action="bpm-delta" data-delta="5" title="5 BPM schneller">+5</button>
+      <button type="button" id="btnAccomp" class="btn tbtn" data-action="toggle-accomp" title="Andere Instrumente als Begleitung abspielen (Level 2, 80 %)">🎚 <span id="uiAccomp">Begleitung AUS</span></button>
       <button type="button" id="btnViewMode" class="btn tbtn dev-pill" data-action="cycle-view" title="Ansicht wechseln: Auto / iPad Studio / iPhone Kompakt">📱 Auto</button>
     </header>
 
@@ -208,6 +213,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3.29"></script>
+  <script src="app.js?v=3.30"></script>
 </body>
 </html>
