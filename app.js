@@ -305,7 +305,7 @@
         notes: [], nMap: {}, padHit: {hihat:-9,crash:-9,snare:-9,tom1:-9,kick:-9,tom2:-9,ride:-9,tom3:-9},
         padLimb: {}, zones: [], floats: [], micOn: false, micMode: 'mesh', sens: 22, lat: 25,
         lastOnset: 0, prevPk: 0, wave: new Float32Array(64), wIdx: 0,
-        score: 0, streak: 1, st: {p:0,g:0,o:0,m:0}, padSt: {}, apiKey: lsGet('dc_key', '')
+        score: 0, streak: 1, st: {p:0,g:0,o:0,m:0}, padSt: {}, apiKey: lsGet('dc_key', ''), hits: []
       };
       function nowS() {
         // Audio-Clock nur nutzen, solange der Context wirklich laeuft (iOS: sonst currentTime = 0 eingefroren)
@@ -881,6 +881,7 @@
           initAudio();
           if (S.instrument === 'bass') playBass(strings[si], fret, nowS(), 1.1); else playGuitar(strings[si], fret, nowS(), 1.1);
           S.padHit[S.instrument] = nowS(); S.wave[S.wIdx] = 0.85;
+          S.hits.push({ id: S.instrument, note: strings[si], semi: fret, pos: { string: si, fret: fret }, t: nowS() }); if (S.hits.length > 20) S.hits.shift();
           if (S.playing) judgeHit(nowS(), S.instrument, PADS[S.instrument].band);
           return;
         }
@@ -888,6 +889,7 @@
           var z = S.zones[i], dx = (x - z.cx) / z.rx, dy = (y - z.cy) / z.ry;
           if (dx * dx + dy * dy <= 1.25) {
             initAudio(); playDrum(z.id, nowS(), 1.1); S.padHit[z.id] = nowS(); S.wave[S.wIdx] = 0.85;
+            S.hits.push({ id: z.id, t: nowS() }); if (S.hits.length > 20) S.hits.shift();
             if (S.playing) judgeHit(nowS(), z.id, PADS[z.id].band);
             break;
           }
@@ -1201,6 +1203,23 @@
             hCtx.fillText(gw >= 32 ? nl : (bassMode && p.note ? p.note : d.code), pt.x, pt.y + 0.5);
           });
         });
+        // Getroffene Noten laufen als Block den Highway herunter
+        for (var h = S.hits.length - 1; h >= 0; h--) {
+          var ht2 = S.hits[h], age = now - ht2.t;
+          if (age > 1.4) { S.hits.splice(h, 1); continue; }
+          var prgH = Math.min(1.06, (age / 1.0) * 1.06);
+          var liH = bassMode ? 0 : (S.lanes7 ? PADS[ht2.id].l7 : PADS[ht2.id].l4);
+          var ptH = proj((liH + 0.5) / lc, prgH, W, tY, bY);
+          var gwH = Math.max(S.isIpad ? 30 : 24, (ptH.sp / lc) * 0.84), ghH = Math.max(S.isIpad ? 18 : 15, (S.isIpad ? 28 : 24) * ptH.sc);
+          hCtx.globalAlpha = prgH >= 1 ? Math.max(0, 1 - (age - 1.0) / 0.4) : 1;
+          rRect(hCtx, ptH.x - gwH * 0.5, ptH.y - ghH * 0.5, gwH, ghH, 6);
+          hCtx.fillStyle = PADS[ht2.id] ? PADS[ht2.id].color : '#a78bfa'; hCtx.fill();
+          hCtx.strokeStyle = '#fff'; hCtx.lineWidth = 1.3; hCtx.stroke();
+          hCtx.fillStyle = '#050811'; hCtx.font = '900 ' + Math.max(10, Math.floor((S.isIpad ? 13 : 11.5) * ptH.sc)) + 'px sans-serif'; hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle';
+          var hl = bassMode && ht2.note ? ht2.note + (ht2.semi ? ' S' + (ht2.pos.string + 1) + '/' + ht2.pos.fret : '') : (PADS[ht2.id] ? PADS[ht2.id].code : '');
+          hCtx.fillText(gwH >= 32 ? hl : '', ptH.x, ptH.y + 0.5);
+          hCtx.globalAlpha = 1;
+        }
         for (var f = S.floats.length - 1; f >= 0; f--) {
           var fl = S.floats[f], ag = now - fl.t; if (ag > 0.7) { S.floats.splice(f, 1); continue; }
           hCtx.globalAlpha = 1 - ag / 0.7; hCtx.fillStyle = fl.col; hCtx.font = '900 16px sans-serif'; hCtx.textAlign = 'center'; hCtx.fillText(fl.txt, W * 0.5, bY - 24 - ag * 30); hCtx.globalAlpha = 1;
