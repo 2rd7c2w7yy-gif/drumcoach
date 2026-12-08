@@ -212,3 +212,6 @@
     .inst-tile:active { transform: scale(0.97); }
     .inst-tile .inst-ico { font-size: 26px; }
     .inst-tile.active { border-color: var(--cyan); background: rgba(34,211,238,0.10); box-shadow: 0 0 14px rgba(34,211,238,0.25); }
+    .inst-switch { display: inline-flex; gap: 4px; margin-left: 4px; }
+    .inst-mini { padding: 6px 8px !important; font-size: 14px; border-radius: 8px; }
+    .inst-mini.active { background: rgba(34,211,238,0.25); border-color: var(--cyan); }

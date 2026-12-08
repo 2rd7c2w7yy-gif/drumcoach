@@ -10,13 +10,18 @@
   <meta http-equiv="Cache-Control" content="no-cache" />
   <meta http-equiv="Pragma" content="no-cache" />
   <title>DrumCoach AI – Alesis Edition (v3.0 iPhone &amp; iPad Studio)</title>
-  <link rel="stylesheet" href="style.css?v=3.25" />
+  <link rel="stylesheet" href="style.css?v=3.26" />
 </head>
 <body>
   <div id="toast" class="toast"></div>
   <div class="app">
     <header class="topbar">
       <button type="button" class="btn tbtn song" data-action="go-home" title="Zur Startseite (Instrument & Song wählen)">🏠 Hauptmenü</button>
+      <span class="inst-switch">
+        <button type="button" class="btn tbtn inst-mini active" data-action="pick-instrument" data-inst="drums" title="Schlagzeug">🥁</button>
+        <button type="button" class="btn tbtn inst-mini" data-action="pick-instrument" data-inst="bass" title="E-Bass">🎸</button>
+        <button type="button" class="btn tbtn inst-mini" data-action="pick-instrument" data-inst="guitar" title="E-Gitarre">🎶</button>
+      </span>
       <button type="button" id="btnMic" class="btn tbtn mic-off" data-action="toggle-mic">🎤 <span id="uiMic">Mikro AUS</span></button>
       <button type="button" class="btn tbtn" data-action="open-modal" data-modal="calib" title="Mikrofon, Empfindlichkeit, Latenz, Lautstärke">⚙️</button>
       <button type="button" class="btn tbtn" data-action="open-modal" data-modal="stats" title="Spiel-Auswertung & Statistik">📊 Statistik</button>
@@ -203,6 +208,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3.25"></script>
+  <script src="app.js?v=3.26"></script>
 </body>
 </html>

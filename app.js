@@ -255,11 +255,12 @@
         return 440 * Math.pow(2, (semi - 9) / 12 + (Number(m[3]) - 4));
       }
       // Note -> beste Griffposition (Saite, Bund) in Standard-Stimmung, tiefster Bund <= 15
-      function notePos(note, semi) {
+      function notePos(note, semi, strings) {
+        strings = strings || GUITAR_STRINGS;
         var target = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
         var best = null;
-        for (var s = 0; s < GUITAR_STRINGS.length; s++) {
-          var f = Math.round(12 * Math.log2(target / noteFreq(GUITAR_STRINGS[s])));
+        for (var s = 0; s < strings.length; s++) {
+          var f = Math.round(12 * Math.log2(target / noteFreq(strings[s])));
           if (f >= 0 && f <= 15 && (!best || f < best.fret)) best = { string: s, fret: f };
         }
         return best || { string: 0, fret: 0 };
@@ -280,14 +281,14 @@
             else if (li === 1) semi = (idx % 2 === 1) ? 7 : 0;                     // L2: Grundton/Quinte
             else if (s % 16 === 0) semi = 12;                                      // L3/L4: Oktave auf Taktbeginn
             else if (li >= 2 && idx % 2 === 1) semi = 7;                           // L3/L4: Quinte dazwischen
-            return { step: s, note: root, semi: semi };
+            return { step: s, note: root, semi: semi, pos: notePos(root, semi, BASS_STRINGS) };
           });
           return { tip: lv.tip, events: evs };
         });
         // E-Gitarre: gleiche линии wie Bass, aber 2 Oktaven hoeher (Power-Chord-Lagen)
         song.guitarLevels = song.bassLevels.map(function (bl) {
           return { tip: bl.tip, events: bl.events.map(function (ev) {
-            var semi = ev.semi + 24, pos = notePos(ev.note, semi);
+            var semi = ev.semi + 24, pos = notePos(ev.note, semi, GUITAR_STRINGS);
             return { step: ev.step, note: ev.note, semi: semi, pos: pos };
           }) };
         });
@@ -612,10 +613,8 @@
         document.getElementById('uiBpm').textContent = S.bpm + ' BPM';
         var kl = document.getElementById('uiKitLabel');
         if (kl) kl.textContent = S.instrument === 'drums' ? 'ALESIS MESH KIT' : (S.instrument === 'bass' ? 'E-BASS' : 'E-GITARRE') + ' · Grundton ' + (S.song.bassRoot || 'E1');
-        var idr = document.getElementById('instDrums'), iba = document.getElementById('instBass'), iga = document.getElementById('instGuitar');
-        if (idr) idr.classList.toggle('active', S.instrument === 'drums');
-        if (iba) iba.classList.toggle('active', S.instrument === 'bass');
-        if (iga) iga.classList.toggle('active', S.instrument === 'guitar');
+        var ibtns = document.querySelectorAll('[data-action="pick-instrument"]');
+        for (var ib = 0; ib < ibtns.length; ib++) ibtns[ib].classList.toggle('active', ibtns[ib].dataset.inst === S.instrument);
         var ba = document.getElementById('btnAccomp');
         if (ba) { ba.classList.toggle('active', S.accomp); var others = { drums: '🎸🎶', bass: '🥁🎶', guitar: '🥁🎸' }[S.instrument]; document.getElementById('uiAccomp').textContent = S.accomp ? others + ' AN' : 'Begleitung AUS'; }
         document.getElementById('uiCoachTip').textContent = S.song.levels[S.lvl].tip;
@@ -878,9 +877,9 @@
         if (S.instrument !== 'drums') {
           var strings = S.instrument === 'bass' ? BASS_STRINGS : GUITAR_STRINGS;
           var si = Math.max(0, Math.min(strings.length - 1, Math.floor((y / Math.max(1, r.height)) * strings.length)));
-          var fret = S.instrument === 'guitar' ? Math.max(0, Math.min(12, Math.floor((x / Math.max(1, r.width)) * 13))) : 0;
+          var fret = Math.max(0, Math.min(12, Math.floor((x / Math.max(1, r.width)) * 13)));
           initAudio();
-          if (S.instrument === 'bass') playBass(strings[si], 0, nowS(), 1.1); else playGuitar(strings[si], fret, nowS(), 1.1);
+          if (S.instrument === 'bass') playBass(strings[si], fret, nowS(), 1.1); else playGuitar(strings[si], fret, nowS(), 1.1);
           S.padHit[S.instrument] = nowS(); S.wave[S.wIdx] = 0.85;
           if (S.playing) judgeHit(nowS(), S.instrument, PADS[S.instrument].band);
           return;
@@ -1004,7 +1003,7 @@
             if (st2 === activeCol) { mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 1.5; mCtx.stroke(); }
             if (cw >= 14) { mCtx.fillStyle = '#050811'; mCtx.font = '900 8.5px sans-serif';
               var lbl = bevs[e2].note + (bevs[e2].semi === 12 ? '+8' : bevs[e2].semi === 7 ? '+5' : '');
-              if (S.instrument === 'guitar' && bevs[e2].pos) lbl += ' S' + (bevs[e2].pos.string + 1) + '/' + bevs[e2].pos.fret;
+              if (bevs[e2].pos) lbl += ' S' + (bevs[e2].pos.string + 1) + '/' + bevs[e2].pos.fret;
               mCtx.fillText(lbl, cx2, ry2 + 0.5); }
           }
           return;
@@ -1033,10 +1032,10 @@
           kCtx.strokeStyle = '#3b4d70'; kCtx.lineWidth = 1.5; kCtx.strokeRect(x0 - 14, H * 0.12, (x1 - x0) + 28, H * 0.76);
           kCtx.fillStyle = '#1f2937'; kCtx.fillRect(x0 - 22, H * 0.10, 12, H * 0.80);
           // Gitarre: 12 Buende zeichnen + Zielposition (Saite/Bund) des naechsten Events highlighten
-          var isGtr = S.instrument === 'guitar', nFrets = 12;
+          var isGtr = S.instrument !== 'drums', nFrets = 12;
           var prePos = null;
           if (isGtr && S.playing) {
-            var sd2 = stepS(), gl = (S.song.guitarLevels[S.lvl] || { events: [] }).events;
+            var sd2 = stepS(), gl = ((S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels)[S.lvl] || { events: [] }).events;
             var cf2 = (now - S.t0) / sd2;
             for (var a2 = Math.max(0, Math.floor(cf2)); a2 <= Math.ceil(cf2 + 0.75 / sd2); a2++) {
               var dt2 = (S.t0 + a2 * sd2) - now;
@@ -1197,7 +1196,7 @@
             rRect(hCtx, pt.x - gw * 0.5, pt.y - gh * 0.5, gw, gh, 6); hCtx.fillStyle = d.color; hCtx.fill(); hCtx.strokeStyle = '#fff'; hCtx.lineWidth = 1.3; hCtx.stroke();
             hCtx.fillStyle = '#050811'; hCtx.font = '900 ' + Math.max(10, Math.floor((S.isIpad ? 13 : 11.5) * pt.sc)) + 'px sans-serif'; hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle';
             var nl = bassMode && p.note ? p.note + (p.semi === 12 ? '+8' : p.semi === 7 ? '+5' : '') : (d.code + '·' + p.limb);
-            if (bassMode && p.note && S.instrument === 'guitar' && p.pos) nl += ' S' + (p.pos.string + 1) + '/' + p.pos.fret;
+            if (bassMode && p.note && p.pos) nl += ' S' + (p.pos.string + 1) + '/' + p.pos.fret;
             hCtx.fillText(gw >= 32 ? nl : (bassMode && p.note ? p.note : d.code), pt.x, pt.y + 0.5);
           });
         });
