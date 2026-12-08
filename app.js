@@ -254,6 +254,16 @@
         var semi = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
         return 440 * Math.pow(2, (semi - 9) / 12 + (Number(m[3]) - 4));
       }
+      // Note -> beste Griffposition (Saite, Bund) in Standard-Stimmung, tiefster Bund <= 15
+      function notePos(note, semi) {
+        var target = noteFreq(note) * Math.pow(2, (semi || 0) / 12);
+        var best = null;
+        for (var s = 0; s < GUITAR_STRINGS.length; s++) {
+          var f = Math.round(12 * Math.log2(target / noteFreq(GUITAR_STRINGS[s])));
+          if (f >= 0 && f <= 15 && (!best || f < best.fret)) best = { string: s, fret: f };
+        }
+        return best || { string: 0, fret: 0 };
+      }
       PRESETS.forEach(function (song) {
         var root = ROOTS[song.title] || 'E1';
         song.bassRoot = root;
@@ -276,7 +286,10 @@
         });
         // E-Gitarre: gleiche линии wie Bass, aber 2 Oktaven hoeher (Power-Chord-Lagen)
         song.guitarLevels = song.bassLevels.map(function (bl) {
-          return { tip: bl.tip, events: bl.events.map(function (ev) { return { step: ev.step, note: ev.note, semi: ev.semi + 24 }; }) };
+          return { tip: bl.tip, events: bl.events.map(function (ev) {
+            var semi = ev.semi + 24, pos = notePos(ev.note, semi);
+            return { step: ev.step, note: ev.note, semi: semi, pos: pos };
+          }) };
         });
       });
 
@@ -865,8 +878,9 @@
         if (S.instrument !== 'drums') {
           var strings = S.instrument === 'bass' ? BASS_STRINGS : GUITAR_STRINGS;
           var si = Math.max(0, Math.min(strings.length - 1, Math.floor((y / Math.max(1, r.height)) * strings.length)));
+          var fret = S.instrument === 'guitar' ? Math.max(0, Math.min(12, Math.floor((x / Math.max(1, r.width)) * 13))) : 0;
           initAudio();
-          if (S.instrument === 'bass') playBass(strings[si], 0, nowS(), 1.1); else playGuitar(strings[si], 0, nowS(), 1.1);
+          if (S.instrument === 'bass') playBass(strings[si], 0, nowS(), 1.1); else playGuitar(strings[si], fret, nowS(), 1.1);
           S.padHit[S.instrument] = nowS(); S.wave[S.wIdx] = 0.85;
           if (S.playing) judgeHit(nowS(), S.instrument, PADS[S.instrument].band);
           return;
@@ -988,7 +1002,10 @@
             rRect(mCtx, cx2 - bw2 * 0.5, ry2 - bh2 * 0.5, bw2, bh2, 3.5);
             mCtx.fillStyle = PADS[S.instrument].color; mCtx.fill();
             if (st2 === activeCol) { mCtx.strokeStyle = '#fff'; mCtx.lineWidth = 1.5; mCtx.stroke(); }
-            if (cw >= 14) { mCtx.fillStyle = '#050811'; mCtx.font = '900 8.5px sans-serif'; mCtx.fillText(bevs[e2].note + (bevs[e2].semi === 12 ? '+8' : bevs[e2].semi === 7 ? '+5' : ''), cx2, ry2 + 0.5); }
+            if (cw >= 14) { mCtx.fillStyle = '#050811'; mCtx.font = '900 8.5px sans-serif';
+              var lbl = bevs[e2].note + (bevs[e2].semi === 12 ? '+8' : bevs[e2].semi === 7 ? '+5' : '');
+              if (S.instrument === 'guitar' && bevs[e2].pos) lbl += ' S' + (bevs[e2].pos.string + 1) + '/' + bevs[e2].pos.fret;
+              mCtx.fillText(lbl, cx2, ry2 + 0.5); }
           }
           return;
         }
@@ -1015,6 +1032,25 @@
           kCtx.fillStyle = '#101624'; kCtx.fillRect(x0 - 14, H * 0.12, (x1 - x0) + 28, H * 0.76);
           kCtx.strokeStyle = '#3b4d70'; kCtx.lineWidth = 1.5; kCtx.strokeRect(x0 - 14, H * 0.12, (x1 - x0) + 28, H * 0.76);
           kCtx.fillStyle = '#1f2937'; kCtx.fillRect(x0 - 22, H * 0.10, 12, H * 0.80);
+          // Gitarre: 12 Buende zeichnen + Zielposition (Saite/Bund) des naechsten Events highlighten
+          var isGtr = S.instrument === 'guitar', nFrets = 12;
+          var prePos = null;
+          if (isGtr && S.playing) {
+            var sd2 = stepS(), gl = (S.song.guitarLevels[S.lvl] || { events: [] }).events;
+            var cf2 = (now - S.t0) / sd2;
+            for (var a2 = Math.max(0, Math.floor(cf2)); a2 <= Math.ceil(cf2 + 0.75 / sd2); a2++) {
+              var dt2 = (S.t0 + a2 * sd2) - now;
+              if (dt2 >= 0 && dt2 <= 0.75) gl.forEach(function (ev) { if (ev.step === mapAbsToStep32(a2) && ev.pos) prePos = ev.pos; });
+            }
+          }
+          if (isGtr) {
+            for (var f2 = 1; f2 <= nFrets; f2++) {
+              var fx = x0 + (x1 - x0) * f2 / (nFrets + 1);
+              kCtx.beginPath(); kCtx.moveTo(fx, H * 0.12); kCtx.lineTo(fx, H * 0.88);
+              kCtx.strokeStyle = '#2b3a5c'; kCtx.lineWidth = 1; kCtx.stroke();
+              kCtx.fillStyle = '#64748b'; kCtx.font = '700 8px sans-serif'; kCtx.textAlign = 'center'; kCtx.fillText(String(f2), fx, H * 0.93);
+            }
+          }
           for (var s = 0; s < strings.length; s++) {
             var y = H * (0.14 + s * (0.72 / (strings.length - 1)));
             kCtx.beginPath(); kCtx.moveTo(x0, y); kCtx.lineTo(x1, y);
@@ -1022,6 +1058,12 @@
             kCtx.fillStyle = PADS[S.instrument].color; kCtx.font = '900 12px sans-serif'; kCtx.textAlign = 'center'; kCtx.textBaseline = 'middle';
             kCtx.fillText(strings[s], x0 - 30, y);
             if (pls > 0) { kCtx.beginPath(); kCtx.arc((x0 + x1) / 2, y, 16 + (1 - pls) * 10, 0, Math.PI * 2); kCtx.strokeStyle = PADS[S.instrument].color; kCtx.lineWidth = 3; kCtx.stroke(); }
+            if (prePos && prePos.string === s) { // Ziel-Bund highlighten
+              var px = x0 + (x1 - x0) * (prePos.fret + 0.5) / (nFrets + 1);
+              kCtx.beginPath(); kCtx.arc(px, y, 11, 0, Math.PI * 2);
+              kCtx.fillStyle = 'rgba(251,146,60,0.9)'; kCtx.fill();
+              kCtx.fillStyle = '#050811'; kCtx.font = '900 10px sans-serif'; kCtx.fillText(String(prePos.fret), px, y);
+            }
           }
           kCtx.fillStyle = '#e2e8f0'; kCtx.font = '800 11px sans-serif'; kCtx.textAlign = 'center';
           kCtx.fillText('Grundton: ' + (S.song.bassRoot || 'E1') + ' · Saiten antippen!', (x0 + x1) / 2, H * 0.06);
@@ -1134,7 +1176,7 @@
         if (bassMode) {
           var sl3 = S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels;
           var bevs = (sl3[S.lvl] || { events: [] }).events;
-          bevs.forEach(function (ev) { stepLookup[ev.step] = [{ id: S.instrument, limb: '', note: ev.note, semi: ev.semi }]; });
+          bevs.forEach(function (ev) { stepLookup[ev.step] = [{ id: S.instrument, limb: '', note: ev.note, semi: ev.semi, pos: ev.pos }]; });
         }
         for (var abs = a0; abs <= a1; abs++) {
           var pds = stepLookup[mapAbsToStep32(abs)];
@@ -1154,7 +1196,9 @@
             var gw = Math.max(S.isIpad ? 30 : 24, (pt.sp / lc) * 0.84), gh = Math.max(S.isIpad ? 18 : 15, (S.isIpad ? 28 : 24) * pt.sc);
             rRect(hCtx, pt.x - gw * 0.5, pt.y - gh * 0.5, gw, gh, 6); hCtx.fillStyle = d.color; hCtx.fill(); hCtx.strokeStyle = '#fff'; hCtx.lineWidth = 1.3; hCtx.stroke();
             hCtx.fillStyle = '#050811'; hCtx.font = '900 ' + Math.max(10, Math.floor((S.isIpad ? 13 : 11.5) * pt.sc)) + 'px sans-serif'; hCtx.textAlign = 'center'; hCtx.textBaseline = 'middle';
-            hCtx.fillText(gw >= 32 ? (bassMode && p.note ? p.note + (p.semi === 12 ? '+8' : p.semi === 7 ? '+5' : '') : (d.code + '·' + p.limb)) : (bassMode && p.note ? p.note : d.code), pt.x, pt.y + 0.5);
+            var nl = bassMode && p.note ? p.note + (p.semi === 12 ? '+8' : p.semi === 7 ? '+5' : '') : (d.code + '·' + p.limb);
+            if (bassMode && p.note && S.instrument === 'guitar' && p.pos) nl += ' S' + (p.pos.string + 1) + '/' + p.pos.fret;
+            hCtx.fillText(gw >= 32 ? nl : (bassMode && p.note ? p.note : d.code), pt.x, pt.y + 0.5);
           });
         });
         for (var f = S.floats.length - 1; f >= 0; f--) {
