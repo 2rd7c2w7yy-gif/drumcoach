@@ -211,6 +211,22 @@
             { tip:'Kick auf 1, 3 und Snare auf 2 & 4 – solider Party-Backbeat.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
             { tip:'Monsterparty-Groove: Hi-Hat + Kick auf 1, 2+, 3 (Takt 1) bzw. 1, 2+, 3, 3+ (Takt 2).', events:parseSteps('hh:'+E+':R|kk:0,6,8,16,22,24,26|sn:'+SN24+':L') },
             { tip:'150 BPM mit Crash auf Takt 1 und Snare-Akzent auf 4+ in Takt 2 + Tom-Fill!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,26|sn:4,12,20,28,30:L|t1:30:L|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'Come Together', diff:0, artist:'The Beatles', bpm:85,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:85, notes:['Key D-Moll — Bass-Riff auf D1, extrem repetitiv: ideal für E-Bass-Einsteiger.','Swampiger 85-BPM-Groove: Kick auf 1 & 3 (+ 2+ in Stufe 4), Snare auf 2 & 4, Achtel-Hi-Hat.'] },
+          levels:[
+            { tip:'Kick auf 1 & 3, Snare auf 2 & 4 — entspannter Basis-Beat.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Durchlaufende Achtel-Hi-Hat + Kick (1, 3) + Snare (2, 4).', events:parseSteps('hh:'+E+':R|kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Mit Crash auf Takt 1 und Kick zusätzlich auf 2+ (Takt 1) bzw. 2+, 4+ (Takt 2).', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,30|sn:'+SN24+':L') },
+            { tip:'85 BPM voller Groove mit Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'Stand By Me', diff:0, artist:'Ben E. King', bpm:118,
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:118, notes:['Key Bb-Dur — Bass spielt simple Grundton-Pattern auf Bb1, perfekt für Anfänger.','Doo-Wop-Beat bei 118 BPM: Kick auf 1, 2+, 3, 4+ (Takte 1/2 leicht variiert), Snare auf 2 & 4, Achtel-Hi-Hat.'] },
+          levels:[
+            { tip:'Kick auf 1 & 3, Snare auf 2 & 4 — der klassische Vier-Viertel-Beat.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Achtel-Hi-Hat dazu + Kick auf 2+ und 4+ (alle „und“-Positionen der Snare).', events:parseSteps('hh:'+E+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
+            { tip:'Mit Crash auf Takt 1, Hi-Hat läuft durch, Kick auf allen Vierteln + „und“.', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
+            { tip:'118 BPM mit Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
           ] })
       ];
 
@@ -230,7 +246,7 @@
       });
 
       /* E-BASS: Grundton pro Song + Bass-Linien (abgeleitet aus den Kick-Spuren der Drum-Level) */
-      var ROOTS = { 'Seven Nation Army':'E1', 'We Will Rock You':'B1', 'Billie Jean':'F#1', 'Back in Black':'E1', 'Boulevard of Broken Dreams':'G#1', 'Smoke on the Water':'G1', 'Heathens':'E1', 'Drum Show':'C#1', 'Junge':'Bb1', 'Monsterparty':'A1' };
+      var ROOTS = { 'Seven Nation Army':'E1', 'We Will Rock You':'B1', 'Billie Jean':'F#1', 'Back in Black':'E1', 'Boulevard of Broken Dreams':'G#1', 'Smoke on the Water':'G1', 'Heathens':'E1', 'Drum Show':'C#1', 'Junge':'Bb1', 'Monsterparty':'A1', 'Come Together':'D1', 'Stand By Me':'Bb1' };
       var BASS_STRINGS = ['E1', 'A1', 'D2', 'G2']; // offene Saiten (Bass-Canvas-Tap)
       var GUITAR_STRINGS = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4']; // offene Saiten (Gitarren-Canvas-Tap)
       function noteFreq(n) {
