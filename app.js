@@ -1171,7 +1171,8 @@
         hCtx.beginPath(); hCtx.moveTo(sL.x, bY); hCtx.lineTo(sR.x, bY); hCtx.strokeStyle = '#fb923c'; hCtx.lineWidth = 3.2; hCtx.stroke();
 
         var evs = S.song.levels[S.lvl].events, a0 = Math.max(0, Math.floor(cur - 2)), a1 = Math.ceil(cur + lk / sd + 2), rows = [];
-        var stepLookup = {}; evs.forEach(function (ev) { stepLookup[ev.step] = ev.pads; });
+        var stepLookup = {};
+        if (!bassMode) evs.forEach(function (ev) { stepLookup[ev.step] = ev.pads; });
         if (bassMode) {
           var sl3 = S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels;
           var bevs = (sl3[S.lvl] || { events: [] }).events;
