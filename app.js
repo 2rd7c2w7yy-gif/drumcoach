@@ -577,7 +577,7 @@
         syncUI();
       }
       function syncUI() {
-        document.getElementById('uiSong').textContent = S.song.title;
+        var us = document.getElementById('uiSong'); if (us) us.textContent = S.song.title;
         var stt = document.getElementById('uiSongTitle'); if (stt) stt.textContent = S.song.title;
         document.getElementById('uiArtist').textContent = S.song.artist;
         document.getElementById('uiBpm').textContent = S.bpm + ' BPM';
