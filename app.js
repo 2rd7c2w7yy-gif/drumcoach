@@ -616,7 +616,7 @@
         var ibtns = document.querySelectorAll('[data-action="pick-instrument"]');
         for (var ib = 0; ib < ibtns.length; ib++) ibtns[ib].classList.toggle('active', ibtns[ib].dataset.inst === S.instrument);
         var ba = document.getElementById('btnAccomp');
-        if (ba) { ba.classList.toggle('active', S.accomp); var others = { drums: '🎸🎶', bass: '🥁🎶', guitar: '🥁🎸' }[S.instrument]; document.getElementById('uiAccomp').textContent = S.accomp ? others + ' AN' : 'Begleitung AUS'; }
+        if (ba) { ba.classList.toggle('active', S.accomp); document.getElementById('uiAccomp').textContent = S.accomp ? 'Begleitung AN' : 'Begleitung AUS'; }
         document.getElementById('uiCoachTip').textContent = S.song.levels[S.lvl].tip;
         var lb = document.querySelectorAll('[data-action="set-level"]');
         for (var i = 0; i < lb.length; i++) lb[i].classList.toggle('active', Number(lb[i].dataset.level) === S.lvl);
@@ -745,7 +745,7 @@
       actions['toggle-accomp'] = function (b) {
         S.accomp = !S.accomp;
         b.classList.toggle('active', S.accomp);
-        document.getElementById('uiAccomp').textContent = S.accomp ? (S.instrument === 'bass' ? '🥁 Drums AN' : '🎸 Bass AN') : 'Begleitung AUS';
+        document.getElementById('uiAccomp').textContent = S.accomp ? 'Begleitung AN' : 'Begleitung AUS';
         toast(S.accomp ? 'Begleitung aktiv: alle anderen Instrumente (Level 2)' : 'Begleitung aus');
       };
       actions['open-modal'] = function (b) {
