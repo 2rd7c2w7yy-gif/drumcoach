@@ -221,6 +221,10 @@
             { tip:'85 BPM voller Groove mit Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
           ] }),
         validateAndAuditSong({ title:'Stand By Me', diff:0, diffStr:0, artist:'Ben E. King', bpm:118, chords:['Bb1','Bb1','G1','G1','F1','F1','Bb1','Bb1'],
+          sections:[
+            { name:'Strophe', lvl:1, events:parseSteps('hh:'+E+':R|kk:0,8,16,24|sn:'+SN24+':L') },
+            { name:'Refrain', lvl:3, events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
+          ],
           audit:{ status:'Studio-Verifiziert ✓', origBpm:118, notes:['Key Bb-Dur — Bass spielt simple Grundton-Pattern auf Bb1, perfekt für Anfänger.','Doo-Wop-Beat bei 118 BPM: Kick auf 1, 2+, 3, 4+ (Takte 1/2 leicht variiert), Snare auf 2 & 4, Achtel-Hi-Hat.'] },
           levels:[
             { tip:'Kick auf 1 & 3, Snare auf 2 & 4 — der klassische Vier-Viertel-Beat.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
@@ -491,10 +495,10 @@
         var stringMode = S.instrument !== 'drums';
         var strId = S.instrument; // 'bass' | 'guitar'
         function secForAbs(abs) {
-          if (S.loopMode > 0 || !S.song.sections || !S.song.sections.length) return { name: '', lvl: S.lvl };
+          if (S.loopMode > 0 || !S.song.sections || !S.song.sections.length) return { name: '', lvl: S.lvl, events: null };
           var idx = Math.floor(Math.max(0, abs) / 32) % S.song.sections.length;
           var sec = S.song.sections[idx];
-          return { name: sec.name, lvl: Math.min(S.lvl, sec.lvl) }; // User-Level kappt die Abschnitts-Haerte
+          return { name: sec.name, lvl: Math.min(S.lvl, sec.lvl), events: sec.events || null }; // User-Level kappt die Abschnitts-Haerte
         }
         // Begleitung spielt immer ALLE anderen Instrumente auf Level 2
         var drumEvsAccomp = (S.song.levels[1] || { events: [] }).events;
@@ -514,7 +518,7 @@
           else {
             var s32 = mapAbsToStep32(abs);
             var sec = secForAbs(abs), effLvl = sec.lvl;
-            var drumEvs = S.song.levels[effLvl].events;
+            var drumEvs = sec.events || S.song.levels[effLvl].events;
             var strEvs = stringMode ? ((S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels)[effLvl] || { events: [] }).events : [];
             if (s32 % 4 === 0) playClick(ht, (s32 % 16) === 0);
             if (s32 === 0) { var usec = document.getElementById('uiSec'); if (usec) usec.textContent = sec.name; }
