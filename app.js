@@ -877,7 +877,7 @@
         if (S.instrument !== 'drums') {
           var strings = S.instrument === 'bass' ? BASS_STRINGS : GUITAR_STRINGS;
           var si = Math.max(0, Math.min(strings.length - 1, Math.floor((y / Math.max(1, r.height)) * strings.length)));
-          var fret = Math.max(0, Math.min(12, Math.floor((x / Math.max(1, r.width)) * 13)));
+          var fret = Math.max(0, Math.min(12, Math.floor(((r.width - x) / Math.max(1, r.width)) * 13)));
           initAudio();
           if (S.instrument === 'bass') playBass(strings[si], fret, nowS(), 1.1); else playGuitar(strings[si], fret, nowS(), 1.1);
           S.padHit[S.instrument] = nowS(); S.wave[S.wIdx] = 0.85;
@@ -1030,7 +1030,7 @@
           var x0 = W * 0.08, x1 = W * 0.92;
           kCtx.fillStyle = '#101624'; kCtx.fillRect(x0 - 14, H * 0.12, (x1 - x0) + 28, H * 0.76);
           kCtx.strokeStyle = '#3b4d70'; kCtx.lineWidth = 1.5; kCtx.strokeRect(x0 - 14, H * 0.12, (x1 - x0) + 28, H * 0.76);
-          kCtx.fillStyle = '#1f2937'; kCtx.fillRect(x0 - 22, H * 0.10, 12, H * 0.80);
+          kCtx.fillStyle = '#1f2937'; kCtx.fillRect(x1 + 10, H * 0.10, 12, H * 0.80); // Sattel rechts
           // Gitarre: 12 Buende zeichnen + Zielposition (Saite/Bund) des naechsten Events highlighten
           var isGtr = S.instrument !== 'drums', nFrets = 12;
           var prePos = null;
@@ -1044,7 +1044,7 @@
           }
           if (isGtr) {
             for (var f2 = 1; f2 <= nFrets; f2++) {
-              var fx = x0 + (x1 - x0) * f2 / (nFrets + 1);
+              var fx = x1 - (x1 - x0) * f2 / (nFrets + 1); // Bund 0 rechts
               kCtx.beginPath(); kCtx.moveTo(fx, H * 0.12); kCtx.lineTo(fx, H * 0.88);
               kCtx.strokeStyle = '#2b3a5c'; kCtx.lineWidth = 1; kCtx.stroke();
               kCtx.fillStyle = '#64748b'; kCtx.font = '700 8px sans-serif'; kCtx.textAlign = 'center'; kCtx.fillText(String(f2), fx, H * 0.93);
@@ -1055,10 +1055,10 @@
             kCtx.beginPath(); kCtx.moveTo(x0, y); kCtx.lineTo(x1, y);
             kCtx.strokeStyle = pls > 0 ? PADS[S.instrument].color : '#94a3b8'; kCtx.lineWidth = s === 0 ? 3 : 2; kCtx.stroke();
             kCtx.fillStyle = PADS[S.instrument].color; kCtx.font = '900 12px sans-serif'; kCtx.textAlign = 'center'; kCtx.textBaseline = 'middle';
-            kCtx.fillText(strings[s], x0 - 30, y);
+            kCtx.fillText(strings[s], x1 + 34, y); // Saiten-Name rechts
             if (pls > 0) { kCtx.beginPath(); kCtx.arc((x0 + x1) / 2, y, 16 + (1 - pls) * 10, 0, Math.PI * 2); kCtx.strokeStyle = PADS[S.instrument].color; kCtx.lineWidth = 3; kCtx.stroke(); }
             if (prePos && prePos.string === s) { // Ziel-Bund highlighten
-              var px = x0 + (x1 - x0) * (prePos.fret + 0.5) / (nFrets + 1);
+              var px = x1 - (x1 - x0) * (prePos.fret + 0.5) / (nFrets + 1);
               kCtx.beginPath(); kCtx.arc(px, y, 11, 0, Math.PI * 2);
               kCtx.fillStyle = 'rgba(251,146,60,0.9)'; kCtx.fill();
               kCtx.fillStyle = '#050811'; kCtx.font = '900 10px sans-serif'; kCtx.fillText(String(prePos.fret), px, y);
