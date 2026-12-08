@@ -455,10 +455,10 @@
         var strId = S.instrument; // 'bass' | 'guitar'
         var drumEvs = S.song.levels[S.lvl].events;
         var strEvs = stringMode ? ((S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels)[S.lvl] || { events: [] }).events : [];
-        // Begleitung spielt immer ALLE anderen Instrumente auf vollem Level 4
-        var drumEvsAccomp = (S.song.levels[3] || { events: [] }).events;
-        var bassEvsAccomp = (S.song.bassLevels && S.song.bassLevels[3] ? S.song.bassLevels[3] : { events: [] }).events;
-        var guitarEvsAccomp = (S.song.guitarLevels && S.song.guitarLevels[3] ? S.song.guitarLevels[3] : { events: [] }).events;
+        // Begleitung spielt immer ALLE anderen Instrumente auf Level 2
+        var drumEvsAccomp = (S.song.levels[1] || { events: [] }).events;
+        var bassEvsAccomp = (S.song.bassLevels && S.song.bassLevels[1] ? S.song.bassLevels[1] : { events: [] }).events;
+        var guitarEvsAccomp = (S.song.guitarLevels && S.song.guitarLevels[1] ? S.song.guitarLevels[1] : { events: [] }).events;
         function regNote(abs, id, ht) {
           var k = abs + '_' + id;
           if (!S.nMap[k]) {
@@ -578,6 +578,7 @@
       }
       function syncUI() {
         document.getElementById('uiSong').textContent = S.song.title;
+        var stt = document.getElementById('uiSongTitle'); if (stt) stt.textContent = S.song.title;
         document.getElementById('uiArtist').textContent = S.song.artist;
         document.getElementById('uiBpm').textContent = S.bpm + ' BPM';
         var kl = document.getElementById('uiKitLabel');
@@ -716,7 +717,7 @@
         S.accomp = !S.accomp;
         b.classList.toggle('active', S.accomp);
         document.getElementById('uiAccomp').textContent = S.accomp ? (S.instrument === 'bass' ? '🥁 Drums AN' : '🎸 Bass AN') : 'Begleitung AUS';
-        toast(S.accomp ? 'Begleitung aktiv: alle anderen Instrumente (Level 4)' : 'Begleitung aus');
+        toast(S.accomp ? 'Begleitung aktiv: alle anderen Instrumente (Level 2)' : 'Begleitung aus');
       };
       actions['open-modal'] = function (b) {
         var m = b.dataset.modal;
