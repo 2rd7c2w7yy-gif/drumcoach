@@ -70,11 +70,13 @@
       <!-- 3D WEITSICHT RHYTHM-HIGHWAY -->
       <section class="box box-hw">
         <div class="hw-hud-l mono">
+          <span id="uiSec" style="color:#c084fc;font-weight:900;"></span>
           <span id="uiBar" style="color:#bae6fd;font-weight:900;">Takt 1/2</span>
           <span id="uiSyl" style="color:#fbbf24;font-weight:900;min-width:14px;text-align:center;">1</span>
           <span id="led0" class="led on1">1</span><span id="led1" class="led">2</span><span id="led2" class="led">3</span><span id="led3" class="led">4</span>
         </div>
         <div class="hw-hud-r">
+          <button type="button" id="btnNextSec" class="btn chip" data-action="next-section" title="Nächster Abschnitt (2 Takte)">⏭ Abschnitt</button>
           <button type="button" id="btnLook" class="btn chip amber" data-action="toggle-lookahead">Sicht: 4.0s</button>
           <button type="button" id="btnLanes" class="btn chip" data-action="toggle-lanes">7-Spur</button>
         </div>
@@ -213,6 +215,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3.33"></script>
+  <script src="app.js?v=3.34"></script>
 </body>
 </html>

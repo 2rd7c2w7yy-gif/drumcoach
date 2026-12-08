@@ -296,6 +296,11 @@
         });
       });
 
+      // Song-Struktur: Abschnitte à 2 Takte (32 Steps), werden beim Spielen sequenziell durchlaufen
+      PRESETS.forEach(function (song) {
+        if (!song.sections) song.sections = [{ name: 'Strophe', lvl: 1 }, { name: 'Refrain', lvl: 3 }];
+      });
+
       var LOOKS = [4.0, 5.0, 2.8], actx = null, nBuf = null, schedId = null, micStream = null, analyser = null, tData = null, fData = null, wakeLock = null;
       var audioBase = 0; // Offset: performance-now minus AudioContext-Clock
       var S = {
@@ -485,8 +490,12 @@
         var now = nowS(), sd = stepS();
         var stringMode = S.instrument !== 'drums';
         var strId = S.instrument; // 'bass' | 'guitar'
-        var drumEvs = S.song.levels[S.lvl].events;
-        var strEvs = stringMode ? ((S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels)[S.lvl] || { events: [] }).events : [];
+        function secForAbs(abs) {
+          if (S.loopMode > 0 || !S.song.sections || !S.song.sections.length) return { name: '', lvl: S.lvl };
+          var idx = Math.floor(Math.max(0, abs) / 32) % S.song.sections.length;
+          var sec = S.song.sections[idx];
+          return { name: sec.name, lvl: Math.min(S.lvl, sec.lvl) }; // User-Level kappt die Abschnitts-Haerte
+        }
         // Begleitung spielt immer ALLE anderen Instrumente auf Level 2
         var drumEvsAccomp = (S.song.levels[1] || { events: [] }).events;
         var bassEvsAccomp = (S.song.bassLevels && S.song.bassLevels[1] ? S.song.bassLevels[1] : { events: [] }).events;
@@ -504,7 +513,11 @@
           if (abs < 0) { if (abs % 4 === 0) playClick(ht, abs === -16); }
           else {
             var s32 = mapAbsToStep32(abs);
+            var sec = secForAbs(abs), effLvl = sec.lvl;
+            var drumEvs = S.song.levels[effLvl].events;
+            var strEvs = stringMode ? ((S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels)[effLvl] || { events: [] }).events : [];
             if (s32 % 4 === 0) playClick(ht, (s32 % 16) === 0);
+            if (s32 === 0) { var usec = document.getElementById('uiSec'); if (usec) usec.textContent = sec.name; }
             var i, ev;
             if (stringMode) {
               var playStr = S.instrument === 'bass' ? playBass : playGuitar;
@@ -670,6 +683,7 @@
         toast((delta > 0 ? '⏩ +' : '⏪ −') + Math.abs(delta) + (Math.abs(delta) === 16 ? ' Steps (1 Takt)' : ' Steps (1 Schlag)'));
       }
       actions['seek'] = function (b) { seekSteps(Number(b.dataset.delta) || 0); };
+      actions['next-section'] = function () { seekSteps(32); }; // ein Abschnitt = 2 Takte = 32 Steps
       document.addEventListener('keydown', function (e) {
         if (e.target && e.target.tagName === 'INPUT') return;
         if (e.key === 'ArrowLeft') { e.preventDefault(); seekSteps(e.shiftKey ? -16 : -4); }
