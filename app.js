@@ -220,7 +220,7 @@
             { tip:'Mit Crash auf Takt 1 und Kick zusätzlich auf 2+ (Takt 1) bzw. 2+, 4+ (Takt 2).', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,30|sn:'+SN24+':L') },
             { tip:'85 BPM voller Groove mit Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
           ] }),
-        validateAndAuditSong({ title:'Stand By Me', diff:0, diffStr:0, artist:'Ben E. King', bpm:118,
+        validateAndAuditSong({ title:'Stand By Me', diff:0, diffStr:0, artist:'Ben E. King', bpm:118, chords:['Bb1','Bb1','G1','G1','F1','F1','Bb1','Bb1'],
           audit:{ status:'Studio-Verifiziert ✓', origBpm:118, notes:['Key Bb-Dur — Bass spielt simple Grundton-Pattern auf Bb1, perfekt für Anfänger.','Doo-Wop-Beat bei 118 BPM: Kick auf 1, 2+, 3, 4+ (Takte 1/2 leicht variiert), Snare auf 2 & 4, Achtel-Hi-Hat.'] },
           levels:[
             { tip:'Kick auf 1 & 3, Snare auf 2 & 4 — der klassische Vier-Viertel-Beat.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
@@ -281,7 +281,9 @@
             else if (li === 1) semi = (idx % 2 === 1) ? 7 : 0;                     // L2: Grundton/Quinte
             else if (s % 16 === 0) semi = 12;                                      // L3/L4: Oktave auf Taktbeginn
             else if (li >= 2 && idx % 2 === 1) semi = 7;                           // L3/L4: Quinte dazwischen
-            return { step: s, note: root, semi: semi, pos: notePos(root, semi, BASS_STRINGS) };
+            var beat = Math.floor(s / 4) % 8;
+            var note = (song.chords && song.chords[beat]) || root;                 // Akkord-Root pro Beat
+            return { step: s, note: note, semi: semi, pos: notePos(note, semi, BASS_STRINGS) };
           });
           return { tip: lv.tip, events: evs };
         });
