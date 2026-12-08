@@ -665,13 +665,21 @@
 
       /* STARTBILDSCHIRM: Kachel-Optik mit allen Presets + Such-Kachel */
       function hideStart() { var s = document.getElementById('startScreen'); if (s) s.classList.add('hidden'); }
+      // Schwierigkeit je Instrument: Drums = manuell gepflegt (diff), Saiten = aus BPM + Rhythmusdichte der Bass-Linie
+      function diffFor(song) {
+        if (S.instrument === 'drums') return song.diff || 0;
+        var dense = song.levels[3].events.reduce(function (a, e) { return a + e.pads.length; }, 0);
+        var s = song.bpm >= 140 ? 2 : (song.bpm >= 110 ? 1 : 0);
+        if (dense >= 22) s = Math.min(2, s + 1);
+        return s;
+      }
       function renderStartScreen() {
         var el = document.getElementById('startGrid'); if (!el) return;
         var cats = [[0, '🟢 Leicht'], [1, '🟡 Mittel'], [2, '🔴 Schwer']];
         var html = '';
         cats.forEach(function (c) {
           var items = [];
-          PRESETS.forEach(function (p, idx) { if ((p.diff || 0) === c[0]) items.push({ p: p, idx: idx }); });
+          PRESETS.forEach(function (p, idx) { if (diffFor(p) === c[0]) items.push({ p: p, idx: idx }); });
           if (!items.length) return;
           html += '<div class="start-cat c' + c[0] + '">' + c[1] + '</div><div class="tile-grid">';
           html += items.map(function (x) {
@@ -701,7 +709,7 @@
         S.instrument = ['bass', 'guitar'].includes(b.dataset.inst) ? b.dataset.inst : 'drums';
         lsSet('dc_instrument', S.instrument);
         if (S.playing) { S.playing = false; if (schedId) clearTimeout(schedId); schedId = null; }
-        S.notes = []; S.nMap = {}; syncUI(); onResize();
+        S.notes = []; S.nMap = {}; syncUI(); onResize(); renderStartScreen();
         toast(S.instrument === 'bass' ? '🎸 E-Bass Coach aktiv' : S.instrument === 'guitar' ? '🎶 E-Gitarre Coach aktiv' : '🥁 Schlagzeug Coach aktiv');
       };
       actions['toggle-accomp'] = function (b) {
