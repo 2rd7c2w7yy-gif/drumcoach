@@ -414,9 +414,9 @@
       function playDrum(id, when, boost) {
         var c = initAudio(); if (!c || S.vol <= 0.01) return;
         if (id === 'hihat') {
-          // Hi-Hat-Choke: neuer Schlag stoppt laufende Hi-Hat in 15 ms
-          var nowH = c.currentTime;
-          liveVoices(voices.hihat, nowH).forEach(function (v) { chokeVoice(v, nowH, 0.015); });
+          // Hi-Hat-Choke: neuer Schlag stoppt laufende Hi-Hat genau zum neuen Anschlag in 15 ms
+          var tNew = c.currentTime + Math.max(0, (when || nowS()) - nowS());
+          liveVoices(voices.hihat, c.currentTime).forEach(function (v) { chokeVoice(v, tNew, 0.015); });
           voices.hihat = [];
           var vh = startSampleVoice('hihat', when, boost);
           if (vh) { voices.hihat.push(vh); return; }
@@ -659,7 +659,7 @@
         }
         if (!best) return;
         // Tonhöhen-Prüfung bei Saiteninstrumenten (AudioWorklet-YIN bzw. Tap-Note)
-        if (padFilter && (padFilter === 'bass' || padFilter === 'guitar') && midi != null && best.midi != null
+        if ((best.id === 'bass' || best.id === 'guitar') && midi != null && best.midi != null
             && Math.abs(midi - best.midi) > 1) {
           setFB('FALSCHER TON (' + midiName(midi) + ' statt ' + midiName(best.midi) + ')', '#fb7185', Math.round(sig * 1000));
           return; // nicht als getroffen markieren – erneuter Versuch möglich
@@ -913,6 +913,9 @@
                 if (d && d.midi != null && actx) S.lastPitch = { midi: d.midi, t: nowS() + (d.audioTime - actx.currentTime) };
               };
               src.connect(pitchNode);
+              // Worklet muss am Destination hängen (über Zero-Gain), sonst wird process() nie gezogen
+              var pg = c.createGain(); pg.gain.value = 0;
+              pitchNode.connect(pg); pg.connect(c.destination);
             } catch (e2) { pitchNode = null; }
           }
           S.micOn = true; document.getElementById('btnMic').className = 'btn tbtn mic-on'; document.getElementById('uiMic').textContent = 'Mikro AN';

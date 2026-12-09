@@ -1,7 +1,7 @@
-# DrumCoach AI – Alesis Edition (v3.36)
+# DrumCoach AI – Alesis Edition (v3.37)
 ## Technische Programm-Dokumentation
 
-> **Stand:** v3.36 – 3 Instrumente (Schlagzeug, E-Bass, E-Gitarre), 12 Songs, Sample-basiertes Audio, Startbildschirm, Seek/Scrubbing, Cache-Busting.
+> **Stand:** v3.37 – 3 Instrumente (Schlagzeug, E-Bass, E-Gitarre), 12 Songs, Sample-basiertes Audio, Startbildschirm, Seek/Scrubbing, Cache-Busting.
 
 ---
 
@@ -11,7 +11,7 @@
 |---|---|
 | Projekttyp | Progressive Web App (PWA), modulare Mehr-Datei-Struktur |
 | Dateien | `index.html` (HTML-Shell), `style.css`, `app.js` (IIFE), `samples/*.wav` (10 Samples), `README.md`, `TECHNISCHE_DOKUMENTATION.md` |
-| Deployment | GitHub Pages; Auto-Push via `.git/hooks/post-commit`; Assets mit Cache-Busting `?v=3.36` + `no-cache`-Meta-Tags |
+| Deployment | GitHub Pages; Auto-Push via `.git/hooks/post-commit`; Assets mit Cache-Busting `?v=3.37` + `no-cache`-Meta-Tags |
 | Zweck | Lern-App für Schlagzeug (Alesis 8-Pad), E-Bass und E-Gitarre (iPhone, iPad, Desktop) |
 | Technologie | Reines HTML5/CSS3/Vanilla-JS (ES5-artig, IIFE-gekapselt) – keine Bibliotheken, kein Build-Step |
 | Audio | Web Audio API: **echte Samples** (`samples/`, CC0/frei) mit Pitch-Shift, Synthese als Fallback |
@@ -118,7 +118,7 @@ samples/      kick/snare/hihat/crash/ride/tom1-3.wav (Open Source Drumkit, CC0, 
 
 ---
 
-## 8. Änderungen in v3.36 (aus KI-Konzept-Dokument umgesetzt)
+## 8. Änderungen in v3.36/3.37 (aus KI-Konzept-Dokument umgesetzt)
 
 1. **Audio-DSP auf Sample-Basis:** Hi-Hat-Choke (neuer HH-Schlag kappt laufende Hi-Hat in 15 ms, `voices.hihat` + `chokeVoice`), monophones Saiten-Muting bei Bass/Gitarre (neuer Ton auf derselben Saite stoppt den alten in 12 ms, `voices.strings`), Strum-Delay bei Gitarre (Quinte +12 ms als zweiter Anschlag), Gitarren-Amp-Bus (`getGtrBus()`: Pre-EQ 820 Hz → tanh-Soft-Clipping → Highpass 85 Hz → Lowpass 4.8 kHz als 4x12-Cab-Sim; alle Gitarren-Sounds laufen darüber).
 2. **Sustain-Balken + Akkord-Label auf dem Highway:** Saiten-Events tragen `dur` (in Steps; Presets: L1/L2 = 3, L3/L4 = 2); der Highway zeichnet den Balken hinter dem Notenblock; Gitarren-Blöcke zeigen Powerchord-Label (`E5↓`).
@@ -126,3 +126,8 @@ samples/      kick/snare/hihat/crash/ride/tom1-3.wav (Open Source Drumkit, CC0, 
 4. **Tonhöhen-Erkennung (AudioWorklet/YIN):** Inline-Blob-Worklet `dc-pitch` (`PITCH_WORKLET_SRC`) erkennt Onset + Grundfrequenz (YIN, 38 Hz–1100 Hz) → `S.lastPitch {midi, t}`; `judgeHit(ht, padFilter, band, midi)` wertet bei Bass/Gitarre nur bei |Δmidi| ≤ 1 als Treffer, sonst „FALSCHER TON (X statt Y)“; erkannter Ton live in `uiDelta`. Tap auf dem Fretboard übergibt die gespielte MIDI-Note direkt.
 5. **KI-Ausgabe symbolisch + Validator:** Prompt verlangt `bar` (0/1) + `beat`-Tokens (`1..4a`) statt Step-Zahlen; `compileAiLevels()` kompiliert deterministisch ins 32-Step-Raster (`BEAT_TOKEN`), ungültige Tokens landen als Fehler im Prüfbericht; 2-Hände-Regel weiterhin in `validateAndAuditSong`.
 6. **Export-Sanitizer:** `download-html` leert `inpKey` vor dem Serialisieren und strippt `value="AIza…"` per Regex aus dem Export-Blob.
+
+**v3.37 (Bugfixes nach kritischer Re-Review):**
+- Tonhöhen-Prüfung in `judgeHit` greift jetzt am gefundenen Noten-Typ (`best.id`), nicht mehr am `padFilter` – damit gilt sie auch für Mikrofon-Onsets (padFilter = null).
+- AudioWorklet `dc-pitch` hängte nicht am Destination → `process()` wurde nie gezogen; jetzt über Zero-Gain-Knoten an `destination` angebunden.
+- Hi-Hat-Choke wird jetzt exakt zum Zeitpunkt des neuen Schlages ausgelöst (statt sofort).
