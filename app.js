@@ -231,6 +231,14 @@
             { tip:'Achtel-Hi-Hat dazu + Kick auf 2+ und 4+ (alle „und“-Positionen der Snare).', events:parseSteps('hh:'+E+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
             { tip:'Mit Crash auf Takt 1, Hi-Hat läuft durch, Kick auf allen Vierteln + „und“.', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L') },
             { tip:'118 BPM mit Tom-Fill (T1→T2→T3) am Ende von Takt 2!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,14,16,22,24,30|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
+          ] }),
+        validateAndAuditSong({ title:'These Boots are made for Walking', diff:1, diffStr:0, artist:'Nancy Sinatra', bpm:96, chords:['E1','E1','A1','A1','B1','B1','E1','E1'],
+          audit:{ status:'Studio-Verifiziert ✓', origBpm:96, notes:['Original-Tempo ca. 96 BPM (Nancy Sinatra 1966, produced by Lee Hazlewood).','Key E — die ikonische Walking-Bass-Linie von Lee Hazlewood: Grundton-Viertel auf E, A, B (I–IV–V).','Beat: Kick auf 1 & 3 (+ Synkopen in Stufe 4), Snare auf 2 & 4, durchlaufende Achtel-Hi-Hat.'] },
+          levels:[
+            { tip:'Achtel-Hi-Hat bei 96 BPM – locker im „Boots“-Pocket bleiben!', events:parseSteps('hh:'+E+':R') },
+            { tip:'Kick auf 1 & 3, Snare auf 2 & 4 – das Fundament.', events:parseSteps('kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'Strophen-Groove: Achtel-Hi-Hat + Kick (1, 3) + Snare (2, 4).', events:parseSteps('hh:'+E+':R|kk:0,8,16,24|sn:'+SN24+':L') },
+            { tip:'96 BPM mit Crash auf Takt 1, Kick-Synkopen auf 2+ und 4+ (Takt 1) bzw. 3+ (Takt 2) + Tom-Fill!', events:parseSteps('cr:0:R|hh:'+E_NO0+':R|kk:0,6,8,16,22,24,26|sn:'+SN24+':L|t1:28:L|t2:30:R|t3:31:R') }
           ] })
       ];
 
@@ -250,7 +258,7 @@
       });
 
       /* E-BASS: Grundton pro Song + Bass-Linien (abgeleitet aus den Kick-Spuren der Drum-Level) */
-      var ROOTS = { 'Seven Nation Army':'E1', 'We Will Rock You':'B1', 'Billie Jean':'F#1', 'Back in Black':'E1', 'Boulevard of Broken Dreams':'G#1', 'Smoke on the Water':'G1', 'Heathens':'E1', 'Drum Show':'C#1', 'Junge':'Bb1', 'Monsterparty':'A1', 'Come Together':'D1', 'Stand By Me':'Bb1' };
+      var ROOTS = { 'Seven Nation Army':'E1', 'We Will Rock You':'B1', 'Billie Jean':'F#1', 'Back in Black':'E1', 'Boulevard of Broken Dreams':'G#1', 'Smoke on the Water':'G1', 'Heathens':'E1', 'Drum Show':'C#1', 'Junge':'Bb1', 'Monsterparty':'A1', 'Come Together':'D1', 'Stand By Me':'Bb1', 'These Boots are made for Walking':'E1' };
       var BASS_STRINGS = ['E1', 'A1', 'D2', 'G2']; // offene Saiten (Bass-Canvas-Tap)
       var GUITAR_STRINGS = ['E2', 'A2', 'D3', 'G3', 'B3', 'E4']; // offene Saiten (Gitarren-Canvas-Tap)
       function noteFreq(n) {
@@ -331,6 +339,10 @@
         }
         return performance.now() * 0.001;
       }
+      // Hardware-Ausgabelatenz (baseLatency + outputLatency): so viel später ist der Ton hörbar
+      function hwLatency() { return (actx && actx.state === 'running') ? ((actx.baseLatency || 0) + (actx.outputLatency || 0)) : 0; }
+      // Visuelle Zeit: jetzt minus Ausgabelatenz -> Highway zeigt den Moment, an dem der Ton TATSÄCHLICH erklingt
+      function nowV() { return nowS() - hwLatency(); }
       function stepS() { return (60 / Math.max(40, S.bpm)) / 4; }
       function mapAbsToStep32(abs) {
         if (S.loopMode === 1) return abs % 16;
@@ -592,7 +604,7 @@
                 if (ev.step === s32) {
                   playStr(ev.note, ev.semi, ht, 1, ev.pos);
                   regNote(abs, strId, ht, evMidi(ev.note, ev.semi));
-                  (function () { setTimeout(function () { if (S.playing) { S.padHit[strId] = nowS(); S.wave[S.wIdx] = 0.65; } }, Math.max(0, (ht - now) * 1000)); })();
+                  (function () { setTimeout(function () { if (S.playing) { S.padHit[strId] = nowS(); S.wave[S.wIdx] = 0.65; } }, Math.max(0, (ht + hwLatency() - now) * 1000)); })();
                 }
               }
               if (S.accomp) { // alle anderen Instrumente als Begleitung, immer Level 2 (nicht bewerten)
@@ -605,7 +617,7 @@
                   drumEvs[i].pads.forEach(function (p) {
                     playDrum(p.id, ht, 1);
                     regNote(abs, p.id, ht);
-                    setTimeout(function () { if (S.playing) { S.padHit[p.id] = nowS(); S.padLimb[p.id] = p.limb; if (!S.micOn) S.wave[S.wIdx] = 0.65; } }, Math.max(0, (ht - now) * 1000));
+                    setTimeout(function () { if (S.playing) { S.padHit[p.id] = nowS(); S.padLimb[p.id] = p.limb; if (!S.micOn) S.wave[S.wIdx] = 0.65; } }, Math.max(0, (ht + hwLatency() - now) * 1000));
                   });
                 }
               }
@@ -1183,7 +1195,7 @@
           if (S.instrument === 'bass') playBass(strings[si], fret, nowS(), 1.1, tpos); else playGuitar(strings[si], fret, nowS(), 1.1, tpos);
           S.padHit[S.instrument] = nowS(); S.wave[S.wIdx] = 0.85;
           S.hits.push({ id: S.instrument, note: strings[si], semi: fret, pos: tpos, t: nowS() }); if (S.hits.length > 20) S.hits.shift();
-          if (S.playing) judgeHit(nowS(), S.instrument, PADS[S.instrument].band, evMidi(strings[si], fret));
+          if (S.playing) judgeHit(nowV(), S.instrument, PADS[S.instrument].band, evMidi(strings[si], fret));
           return;
         }
         for (var i = S.zones.length - 1; i >= 0; i--) {
@@ -1191,7 +1203,7 @@
           if (dx * dx + dy * dy <= 1.25) {
             initAudio(); playDrum(z.id, nowS(), 1.1); S.padHit[z.id] = nowS(); S.wave[S.wIdx] = 0.85;
             S.hits.push({ id: z.id, t: nowS() }); if (S.hits.length > 20) S.hits.shift();
-            if (S.playing) judgeHit(nowS(), z.id, PADS[z.id].band);
+            if (S.playing) judgeHit(nowV(), z.id, PADS[z.id].band);
             break;
           }
         }
@@ -1339,9 +1351,9 @@
           var prePos = null;
           if (isGtr && S.playing) {
             var sd2 = stepS(), gl = ((S.instrument === 'bass' ? S.song.bassLevels : S.song.guitarLevels)[S.lvl] || { events: [] }).events;
-            var cf2 = (now - S.t0) / sd2;
+            var cf2 = (nowV() - S.t0) / sd2;
             for (var a2 = Math.max(0, Math.floor(cf2)); a2 <= Math.ceil(cf2 + 0.75 / sd2); a2++) {
-              var dt2 = (S.t0 + a2 * sd2) - now;
+              var dt2 = (S.t0 + a2 * sd2) - nowV();
               if (dt2 >= 0 && dt2 <= 0.75) gl.forEach(function (ev) { if (ev.step === mapAbsToStep32(a2) && ev.pos) prePos = ev.pos; });
             }
           }
@@ -1398,9 +1410,9 @@
 
         var pre = {}, sd = stepS(), evs = S.song.levels[S.lvl].events;
         if (S.playing) {
-          var cf = (now - S.t0) / sd;
+          var cf = (nowV() - S.t0) / sd;
           for (var a = Math.max(0, Math.floor(cf)); a <= Math.ceil(cf + 0.75 / sd); a++) {
-            var dt = (S.t0 + a * sd) - now;
+            var dt = (S.t0 + a * sd) - nowV();
             if (dt >= 0 && dt <= 0.75) {
               var s32 = mapAbsToStep32(a);
               evs.forEach(function (ev) { if (ev.step === s32) ev.pads.forEach(function (p) { pre[p.id] = p.limb; }); });
@@ -1452,7 +1464,7 @@
         }
         var ci = document.getElementById('countinBox');
         if (S.playing) {
-          var el = now - S.t0;
+          var el = nowV() - S.t0;
           if (el < 0) { ci.classList.add('show'); document.getElementById('countinNum').textContent = String(Math.min(4, Math.max(1, Math.ceil(Math.abs(el) / (sd * 4))))); }
           else {
             ci.classList.remove('show'); var s32 = mapAbsToStep32(Math.floor(el / sd));
@@ -1463,7 +1475,7 @@
             }
           }
         }
-        var cur = S.playing ? ((now - S.t0) / sd) : -1.2;
+        var cur = S.playing ? ((nowV() - S.t0) / sd) : -1.2;
         for (var q = Math.max(0, Math.floor(cur / 4)); q <= Math.ceil((cur + lk / sd) / 4); q++) {
           var gs = q * 4, pr = 1 - (((gs - cur) * sd) / lk);
           if (pr >= 0 && pr <= 1.06) {
@@ -1550,7 +1562,7 @@
             S.lastOnset = now; var bh = null;
             if (fData) { analyser.getByteFrequencyData(fData); var lo = fData[1] + fData[2] + fData[3], md = fData[6] + fData[8] + fData[11], hi = fData[20] + fData[28] + fData[38]; bh = (lo > md * 1.25 && lo > hi) ? 'lo' : (hi > md * 1.15 ? 'hi' : 'mid'); }
             var pm = (S.lastPitch && (now - S.lastPitch.t) < 0.18) ? S.lastPitch.midi : null;
-            judgeHit(now - S.lat * 0.001, null, bh, pm);
+            judgeHit(now - S.lat * 0.001 - hwLatency(), null, bh, pm);
           }
           S.prevPk = pk * 0.82;
           // erkannter Ton live anzeigen (Saiten-Modus)
