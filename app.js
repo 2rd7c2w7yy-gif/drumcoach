@@ -403,7 +403,7 @@
           var ws = c.createWaveShaper(); ws.curve = gtrCurve; ws.oversample = '2x';
           var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
           var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4800; lp.Q.value = 0.7;
-          var post = c.createGain(); post.gain.value = 0.85;
+          var post = c.createGain(); post.gain.value = 0.72;
           input.connect(pre); pre.connect(ws); ws.connect(hp); hp.connect(lp); lp.connect(post); post.connect(c.destination);
           gtrBus = input; return gtrBus;
         } catch (e) { return null; }
@@ -623,7 +623,7 @@
               }
               if (S.accomp) { // Bass + Gitarre als Begleitung, immer Level 2 (nicht bewerten)
                 for (i = 0; i < bassEvsAccomp.length; i++) { if (bassEvsAccomp[i].step === s32) playBass(bassEvsAccomp[i].note, bassEvsAccomp[i].semi, ht, 0.8, bassEvsAccomp[i].pos); }
-                for (i = 0; i < guitarEvsAccomp.length; i++) { if (guitarEvsAccomp[i].step === s32) playGuitar(guitarEvsAccomp[i].note, guitarEvsAccomp[i].semi, ht, 0.8, guitarEvsAccomp[i].pos); }
+                for (i = 0; i < guitarEvsAccomp.length; i++) { if (guitarEvsAccomp[i].step === s32) playGuitar(guitarEvsAccomp[i].note, guitarEvsAccomp[i].semi, ht, 0.42, guitarEvsAccomp[i].pos); } // Gitarre in Begleitung leiser (Amp-Bus + Strum-Quinte sind sonst dominant)
               }
             }
           }
