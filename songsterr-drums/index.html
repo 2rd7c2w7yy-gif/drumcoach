@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#121218">
+<title>DrumFlow – Schlagzeug lernen wie mit Songsterr</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="screen-home" class="screen active">
+  <header class="home-header">
+    <h1>🥁 DrumFlow</h1>
+    <p>Schlagzeug lernen wie mit Songsterr: Song wählen, Tempo herunterdrehen, dann mitspielen und Timing trainieren.</p>
+  </header>
+  <div id="song-list" class="song-grid"></div>
+</div>
+
+<div id="screen-player" class="screen">
+  <div class="topbar">
+    <button id="btn-back" class="btn">← Zurück</button>
+    <div class="song-title">
+      <span id="p-title">–</span>
+      <span id="p-bpm" class="bpm-badge">– BPM</span>
+    </div>
+    <div class="mode-toggle">
+      <button id="btn-mode-listen" class="btn small">Anhören</button>
+      <button id="btn-mode-play" class="btn small active">Mitspielen</button>
+    </div>
+  </div>
+
+  <div class="scorebar">
+    <div class="stat">Punkte <b id="s-score">0</b></div>
+    <div class="stat">Streak <b id="s-streak">0</b></div>
+    <div class="stat">Genauigkeit <b id="s-acc">100%</b></div>
+    <div id="s-judge" class="judge"></div>
+  </div>
+
+  <canvas id="lanes"></canvas>
+
+  <div id="kit" class="kit"></div>
+
+  <div class="controls">
+    <button id="btn-start" class="btn primary">▶ Start</button>
+    <div class="slider-wrap">
+      <label for="tempo">Tempo <span id="tempo-label">100%</span></label>
+      <input type="range" id="tempo" min="50" max="100" value="100">
+    </div>
+    <button id="btn-loop" class="btn toggle active">🔁 Loop</button>
+    <button id="btn-click" class="btn toggle active">🎵 Click</button>
+    <button id="btn-countin" class="btn toggle active">⏱ Einzähler</button>
+  </div>
+
+  <p class="hint">Tastatur: <b>Leertaste</b> = Kick, <b>S</b> = Snare, <b>H</b> = Hi-Hat, <b>C</b> = Crash, <b>R</b> = Ride, <b>1/2/3</b> = Toms – oder die Pads antippen.</p>
+</div>
+
+<script src="songs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
